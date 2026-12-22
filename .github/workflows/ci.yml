@@ -31,6 +31,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: format
         run: npx prettier --check .
+      - name: text hygiene (valid UTF-8, no U+FFFD)
+        run: npm run check:text
       - name: lint
         run: npx eslint .
       - name: typecheck

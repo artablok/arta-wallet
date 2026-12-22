@@ -156,6 +156,12 @@ export class ArtaQuantumDevnetAdapter implements NetworkAdapter {
     }
   }
 
+  /** Latest committed block height — used for envelope timeouts. */
+  async latestHeight(): Promise<bigint> {
+    await this.connect();
+    return BigInt(await this.requireClient.getHeight());
+  }
+
   async nodeChainId(): Promise<string> {
     await this.connect();
     return this.requireClient.getChainId();
@@ -294,11 +300,11 @@ export class ArtaQuantumDevnetAdapter implements NetworkAdapter {
     let retried = false;
     while (confirmation.code === SDK_CODE_INVALID_SEQUENCE) {
       const fresh = await this.getAccountState(params.signer.address);
-      if (!(await params.confirmRetry(fresh))) {
-        throw new SequenceMismatchError(params.signer.address, unsigned.sequence, fresh.sequence);
-      }
       if (retried) {
         throw new SequenceMismatchError(params.signer.address, fresh.sequence, fresh.sequence);
+      }
+      if (!(await params.confirmRetry(fresh))) {
+        throw new SequenceMismatchError(params.signer.address, unsigned.sequence, fresh.sequence);
       }
       retried = true;
       unsigned = { ...unsigned, accountNumber: fresh.accountNumber, sequence: fresh.sequence };

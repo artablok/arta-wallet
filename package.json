@@ -15,7 +15,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "cli": "tsx src/cli.ts",
-    "integration": "tsx scripts/integration.ts"
+    "integration": "tsx scripts/integration.ts",
+    "check:text": "node scripts/check-text.mjs"
   },
   "dependencies": {
     "@cosmjs/crypto": "0.39.0",

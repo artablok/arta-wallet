@@ -1,10 +1,12 @@
 /**
  * Manual integration run against a live 3-validator arta-quantum devnet.
  *
- *   1. Connect + strict chain-ID assertion.
- *   2. Fund a fresh synthetic account from the faucet (devnet validator mnemonic).
- *   3. Execute a wallet-to-wallet transfer between two fresh synthetic accounts.
- *   4. Confirm balances and code == 0; write a keyless integration report.
+ * Exercises the offline transaction lifecycle end to end:
+ *   quote -> sign -> broadcast -> confirm   (faucet funds synthetic alice)
+ *   quote -> sign -> broadcast -> confirm   (alice pays synthetic bob)
+ *
+ * Verifies: chain ID against the node, envelope integrity (request hash),
+ * timeout windows, code == 0 on inclusion, and bob's final balance.
  *
  * Env:
  *   ARTA_RPC                (default http://127.0.0.1:26657)
@@ -18,6 +20,8 @@ import { writeFile } from "node:fs/promises";
 
 import { ArtaQuantumDevnetAdapter } from "../src/arta-quantum-devnet.js";
 import { createMnemonicSigner } from "../src/signer.js";
+import { canonicalStringify, sha256Hex } from "../src/envelope.js";
+import { broadcastEnvelope, confirmEnvelope, quoteTransferEnvelope, signEnvelope } from "../src/offline.js";
 
 const RPC = process.env["ARTA_RPC"] ?? "http://127.0.0.1:26657";
 const FAUCET_MNEMONIC = process.env["ARTA_FAUCET_MNEMONIC"];
@@ -50,48 +54,51 @@ async function main(): Promise<void> {
   log(`synthetic alice: ${alice.address}`);
   log(`synthetic bob: ${bob.address}`);
 
-  const faucetState = await adapter.getAccountState(faucet.address);
-  log(
-    `faucet balance: ${faucetState.balanceBase} ${adapter.metadata.baseDenom} (sequence ${faucetState.sequence})`,
-  );
+  async function runPhase(
+    label: string,
+    signer: import("../src/signer.js").TxSigner,
+    to: string,
+    amount: string,
+  ): Promise<{ txHash: string; height: bigint }> {
+    log(`-- ${label}: quote`);
+    const envelope = await quoteTransferEnvelope(adapter, signer, { toAddress: to, amountBase: amount });
+    log(
+      `${label} quote: requestId=${envelope.requestId} seq=${envelope.sequence} ` +
+        `fee=${envelope.feeBase} timeoutHeight=${envelope.timeoutHeight}`,
+    );
+    log(`-- ${label}: sign`);
+    const signed = await signEnvelope(adapter, signer, envelope);
+    const hashCheck = sha256Hex(canonicalStringify(signed.request)) === signed.requestSha256;
+    if (!hashCheck) throw new Error(`${label}: request hash mismatch after signing`);
+    log(`${label} sign: requestSha256=${signed.requestSha256.slice(0, 16)} (verified)`);
+    log(`-- ${label}: broadcast`);
+    const { txHash } = await broadcastEnvelope(adapter, signed);
+    log(`${label} broadcast: txhash=${txHash}`);
+    log(`-- ${label}: confirm`);
+    const confirmation = await confirmEnvelope(adapter, txHash);
+    if (confirmation.code !== 0) throw new Error(`${label}: non-zero code ${confirmation.code}`);
+    log(`${label} confirm: height=${confirmation.height} code=0`);
+    return { txHash, height: confirmation.height };
+  }
 
-  const fund = await adapter.transferWithRetry({
-    signer: faucet,
-    toAddress: alice.address,
-    amountBase: FUND_AMOUNT,
-    memo: "arta-wallet integration fund",
-    confirmRetry: async (fresh) => {
-      log(`sequence mismatch during funding; retry approved with sequence ${fresh.sequence}`);
-      return true;
-    },
-  });
-  log(`fund tx: ${fund.txHash} height=${fund.confirmation.height} code=${fund.confirmation.code}`);
+  await runPhase("fund", faucet, alice.address, FUND_AMOUNT);
   const aliceAfterFund = await adapter.getAccountState(alice.address);
   log(`alice balance after fund: ${aliceAfterFund.balanceBase} ${adapter.metadata.baseDenom}`);
+  if (aliceAfterFund.balanceBase !== FUND_AMOUNT) {
+    throw new Error(`alice balance ${aliceAfterFund.balanceBase} != ${FUND_AMOUNT}`);
+  }
 
-  const spend = await adapter.transferWithRetry({
-    signer: alice,
-    toAddress: bob.address,
-    amountBase: SPEND_AMOUNT,
-    memo: "arta-wallet integration spend",
-    confirmRetry: async (fresh) => {
-      log(`sequence mismatch during spend; retry approved with sequence ${fresh.sequence}`);
-      return true;
-    },
-  });
-  log(`spend tx: ${spend.txHash} height=${spend.confirmation.height} code=${spend.confirmation.code}`);
+  const spend = await runPhase("spend", alice, bob.address, SPEND_AMOUNT);
+  void spend;
 
   const aliceFinal = await adapter.getAccountState(alice.address);
   const bobFinal = await adapter.getAccountState(bob.address);
   log(`alice final balance: ${aliceFinal.balanceBase} ${adapter.metadata.baseDenom}`);
   log(`bob final balance: ${bobFinal.balanceBase} ${adapter.metadata.baseDenom}`);
-
-  if (aliceAfterFund.balanceBase !== FUND_AMOUNT) {
-    throw new Error(`alice balance after funding is ${aliceAfterFund.balanceBase}, expected ${FUND_AMOUNT}`);
-  }
   if (bobFinal.balanceBase !== SPEND_AMOUNT) {
-    throw new Error(`bob balance is ${bobFinal.balanceBase}, expected ${SPEND_AMOUNT}`);
+    throw new Error(`bob balance ${bobFinal.balanceBase} != ${SPEND_AMOUNT}`);
   }
+
   log(`RESULT: PASS`);
   await writeFile(OUT, lines.join("\n") + "\n", "utf8");
   console.log(`report written to ${OUT}`);
