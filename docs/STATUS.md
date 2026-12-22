@@ -47,6 +47,17 @@ no real funds, no UI wallet, no mobile app.
   via a workflow input (default = that SHA).
 - ADR-001 dependencies document present with versions and update policy.
 
+## Offline envelope (M6, 2026-12-22, PR #4)
+
+- Versioned unsigned envelope (16 fields, strict, unknown fields rejected);
+  signed envelope = request + requestSha256 + txBytesBase64, no secrets.
+- CLI phases: quote (never signs), sign (never broadcasts), broadcast
+  (re-checks node chain ID + expiry), confirm (code == 0).
+- timeoutHeight enforced before signing/broadcasting; nonce reuse in one
+  process requires explicit confirmation; no automatic sequence retry.
+- Envelope files: atomic, mode 0600, never overwritten; artifacts gitignored.
+- Text hygiene CI check: all tracked files valid UTF-8, no U+FFFD.
+
 ## Limitations
 
 - Devnet-only adapter; any future network needs a new `NetworkAdapter`
