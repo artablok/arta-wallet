@@ -105,7 +105,7 @@ export async function signDirectTransfer(params: {
   readonly baseDenom: string;
 }): Promise<SignedTx> {
   const { unsigned, fee, signer, chainId, messages, registry, memo, baseDenom } = params;
-  assertFeeDenom(baseDenom, baseDenom); // guard: only the strict base denom
+  assertFeeDenom(fee.feeDenom, baseDenom); // guard: reject any foreign fee denom
 
   const bodyBytes = registry.encodeTxBody({
     messages: [...messages],
@@ -117,7 +117,7 @@ export async function signDirectTransfer(params: {
 
   const authInfoBytes = makeAuthInfoBytes(
     [{ pubkey: signer.pubkeyAny, sequence: unsigned.sequence }],
-    [{ denom: baseDenom, amount: fee.feeBase }],
+    [{ denom: fee.feeDenom, amount: fee.feeBase }],
     Number(fee.gasLimit),
     undefined,
     undefined,

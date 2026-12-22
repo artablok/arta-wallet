@@ -5,6 +5,16 @@ name: devnet-integration
 
 on:
   workflow_dispatch:
+    inputs:
+      arta-quantum-ref:
+        description: "arta-quantum git ref (commit SHA) to run the devnet from"
+        required: true
+        default: "386c51e094309aad2c2ac2459404382d33c62161"
+
+env:
+  # Pinned arta-quantum revision for reproducible integration runs.
+  # Bump only via the workflow input above, never to a floating branch.
+  ARTA_QUANTUM_REF: ${{ inputs.arta-quantum-ref }}
 
 concurrency:
   group: devnet-integration-${{ github.ref }}
@@ -24,6 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: artablok/arta-quantum
+          ref: ${{ env.ARTA_QUANTUM_REF }}
           path: arta-quantum
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:

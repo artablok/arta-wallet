@@ -39,9 +39,48 @@ export const SDK_CODE_INVALID_SEQUENCE = 32;
 
 export const DEFAULT_GAS_PRICE_BASE = "0.057";
 
+/** Format milli-base-units as a decimal string (57n -> "0.057"). */
+export function millibaseToDecimal(millibase: bigint): string {
+  const whole = millibase / 1000n;
+  const frac = (millibase % 1000n).toString().padStart(3, "0").replace(/0+$/, "");
+  return frac.length === 0 ? whole.toString() : `${whole.toString()}.${frac}`;
+}
+
+/** Pure fee quoting from simulated gas usage and the configured gas price. */
+export function quoteFee(gasUsed: number | bigint, gasPriceMillibase: bigint): FeeQuote {
+  const gasLimit =
+    (BigInt(Math.ceil(Number(gasUsed))) * GAS_ADJUSTMENT_NUMERATOR) / GAS_ADJUSTMENT_DENOMINATOR + 1n;
+  validateGasLimit(gasLimit);
+  let feeBase = (gasLimit * gasPriceMillibase) / 1000n;
+  if (feeBase === 0n) feeBase = 1n;
+  return {
+    gasLimit,
+    feeBase: feeBase.toString(),
+    gasPriceBase: millibaseToDecimal(gasPriceMillibase),
+    feeDenom: DEVNET_BASE_DENOM,
+  };
+}
+
 export interface ArtaQuantumAdapterOptions {
-  readonly metadata?: Partial<ChainMetadata>;
+  /**
+   * Only rpcUrl may be overridden. chainId, bech32Prefix, baseDenom,
+   * displayDenom and decimals are devnet constants and cannot be changed:
+   * this adapter must never sign or broadcast against another network.
+   */
+  readonly metadata?: { readonly rpcUrl?: string };
   readonly gasPriceMillibase?: bigint;
+}
+
+/** Constants pinned by the wallet-integration spec for the devnet. */
+export const DEVNET_CHAIN_ID = "arta-quantum-devnet-1";
+export const DEVNET_BECH32_PREFIX = "arta";
+export const DEVNET_BASE_DENOM = "uarta";
+
+export class DevnetIdentityError extends Error {
+  constructor(field: string, value: string) {
+    super(`refusing to override devnet constant ${field} with "${value}"; this adapter is devnet-only`);
+    this.name = "DevnetIdentityError";
+  }
 }
 
 export class ArtaQuantumDevnetAdapter implements NetworkAdapter {
@@ -54,14 +93,20 @@ export class ArtaQuantumDevnetAdapter implements NetworkAdapter {
   readonly keyRing: TxSigner[] = [];
 
   constructor(options: ArtaQuantumAdapterOptions = {}) {
+    const metadata = options.metadata ?? {};
+    const overrides = metadata as Record<string, unknown>;
+    for (const field of ["chainId", "bech32Prefix", "baseDenom", "displayDenom", "decimals"]) {
+      if (overrides[field] !== undefined) {
+        throw new DevnetIdentityError(field, String(overrides[field]));
+      }
+    }
     this.metadata = {
-      chainId: "arta-quantum-devnet-1",
-      bech32Prefix: "arta",
-      baseDenom: "uarta",
+      chainId: DEVNET_CHAIN_ID,
+      bech32Prefix: DEVNET_BECH32_PREFIX,
+      baseDenom: DEVNET_BASE_DENOM,
       displayDenom: "ARTA",
       decimals: 6,
-      rpcUrl: "http://127.0.0.1:26657",
-      ...options.metadata,
+      rpcUrl: metadata.rpcUrl ?? "http://127.0.0.1:26657",
     };
     this.gasPriceMillibase = options.gasPriceMillibase ?? GAS_PRICE_MILLIBASE;
     this.registry.register("/cosmos.bank.v1beta1.MsgSend", MsgSend);
@@ -176,13 +221,7 @@ export class ArtaQuantumDevnetAdapter implements NetworkAdapter {
       this.buildTransferMessages(unsigned),
       unsigned.params.memo ?? "",
     );
-    const gasLimit =
-      (BigInt(Math.ceil(gasUsed)) * GAS_ADJUSTMENT_NUMERATOR) / GAS_ADJUSTMENT_DENOMINATOR + 1n;
-    validateGasLimit(gasLimit);
-    let feeBase = (gasLimit * this.gasPriceMillibase) / 1000n;
-    if (feeBase === 0n) feeBase = 1n;
-    assertFeeDenom(this.metadata.baseDenom, this.metadata.baseDenom);
-    return { gasLimit, feeBase: feeBase.toString(), gasPriceBase: DEFAULT_GAS_PRICE_BASE };
+    return quoteFee(gasUsed, this.gasPriceMillibase);
   }
 
   async sign(unsigned: UnsignedTransfer, fee: FeeQuote, signer: TxSigner): Promise<Uint8Array> {
@@ -193,7 +232,7 @@ export class ArtaQuantumDevnetAdapter implements NetworkAdapter {
     }
     validateAmountBase(unsigned.params.amountBase);
     validateGasLimit(fee.gasLimit);
-    assertFeeDenom(this.metadata.baseDenom, this.metadata.baseDenom);
+    assertFeeDenom(fee.feeDenom, this.metadata.baseDenom);
     await this.assertChainId();
     const signed = await signDirectTransfer({
       unsigned,
@@ -252,12 +291,17 @@ export class ArtaQuantumDevnetAdapter implements NetworkAdapter {
     let result = await this.broadcast(signed);
 
     let confirmation = await this.confirm(result.txHash);
-    if (confirmation.code === SDK_CODE_INVALID_SEQUENCE) {
+    let retried = false;
+    while (confirmation.code === SDK_CODE_INVALID_SEQUENCE) {
       const fresh = await this.getAccountState(params.signer.address);
       if (!(await params.confirmRetry(fresh))) {
         throw new SequenceMismatchError(params.signer.address, unsigned.sequence, fresh.sequence);
       }
-      unsigned = { ...unsigned, sequence: fresh.sequence };
+      if (retried) {
+        throw new SequenceMismatchError(params.signer.address, fresh.sequence, fresh.sequence);
+      }
+      retried = true;
+      unsigned = { ...unsigned, accountNumber: fresh.accountNumber, sequence: fresh.sequence };
       fee = await this.estimateFee(unsigned, params.signer);
       signed = await this.sign(unsigned, fee, params.signer);
       result = await this.broadcast(signed);
