@@ -46,7 +46,7 @@ export interface FeeQuote {
   readonly feeBase: string;
   /** Gas price in base units per gas unit, decimal string. */
   readonly gasPriceBase: string;
-  /** Denom of feeBase and gasPriceBase � must equal the chain base denom. */
+  /** Denom of feeBase and gasPriceBase — must equal the chain base denom. */
   readonly feeDenom: string;
 }
 

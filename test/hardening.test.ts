@@ -153,7 +153,8 @@ describe("sequence-mismatch retry policy", () => {
       adapter.transferWithRetry({ signer, toAddress: to, amountBase: "1000", confirmRetry }),
     ).rejects.toThrow(/sequence mismatch/i);
     expect(adapter.broadcastCount).toBe(2);
-    expect(confirmRetry).toHaveBeenCalledTimes(2);
+    expect(confirmRetry).toHaveBeenCalledTimes(1);
+    expect(adapter.signCalls).toHaveLength(2);
   });
 });
 
