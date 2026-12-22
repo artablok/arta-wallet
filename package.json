@@ -1,0 +1,38 @@
+{
+  "name": "@artablockchain/arta-wallet",
+  "version": "0.1.0",
+  "description": "Headless TypeScript adapter and CLI for Arta Quantum networks (test-only; no mainnet signing)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --check .",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "cli": "tsx src/cli.ts",
+    "integration": "tsx scripts/integration.ts"
+  },
+  "dependencies": {
+    "@cosmjs/crypto": "0.39.0",
+    "@cosmjs/encoding": "0.39.0",
+    "@cosmjs/math": "0.39.0",
+    "@cosmjs/proto-signing": "0.39.0",
+    "@cosmjs/stargate": "0.39.0",
+    "@cosmjs/tendermint-rpc": "0.39.0",
+    "cosmjs-types": "0.11.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "eslint": "9.17.0",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "5.7.2",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}

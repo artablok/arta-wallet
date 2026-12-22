@@ -1,0 +1,57 @@
+name: devnet-integration
+
+# Manual only: runs the wallet integration against a disposable 3-validator
+# arta-quantum devnet started inside this job. Never triggered automatically.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: devnet-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: arta-wallet
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: artablok/arta-quantum
+          path: arta-quantum
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: arta-quantum/go.mod
+          cache-dependency-path: arta-quantum/go.sum
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.2.0
+        with:
+          node-version-file: arta-wallet/package.json
+          cache-dependency-path: arta-wallet/package-lock.json
+      - name: devnet up
+        run: make -C arta-quantum devnet-up
+      - name: install wallet deps
+        run: npm ci --no-audit --no-fund
+        working-directory: arta-wallet
+      - name: integration run
+        working-directory: arta-wallet
+        env:
+          ARTA_RPC: http://127.0.0.1:26657
+          ARTA_FAUCET_MNEMONIC: ${{ secrets.ARTA_DEVNET_FAUCET_MNEMONIC }}
+          ARTA_INTEGRATION_OUT: integration-report.txt
+        run: npm run integration
+      - name: upload integration report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integration-report
+          path: arta-wallet/integration-report.txt
+          retention-days: 14
+      - name: devnet down
+        if: always()
+        run: make -C arta-quantum devnet-down
