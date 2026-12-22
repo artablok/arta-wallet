@@ -17,7 +17,7 @@ disposable `arta-quantum-devnet-1`.
 - Validates Bech32 `arta` addresses (prefix + 20-byte payload).
 - Queries account number, sequence and `uarta` balance.
 - Builds `MsgSend`, runs simulation and shows fee/gas **before** signing.
-- Signs `SIGN_MODE_DIRECT` — `chain_id` and `account_number` live on the
+- Signs `SIGN_MODE_DIRECT` â€” `chain_id` and `account_number` live on the
   SignDoc; sequence inside `AuthInfo`.
 - Broadcasts and polls for inclusion, requiring `code == 0`.
 - On sequence mismatch (online helper): re-queries account state and re-signs
@@ -49,7 +49,7 @@ ARTAWALLET_MNEMONIC="<synthetic devnet mnemonic>" \
   npx tsx src/cli.ts transfer arta1...receiver... 1000000 --yes
 ```
 
-## Offline transaction phases (quote → sign → broadcast → confirm)
+## Offline transaction phases (quote â†’ sign â†’ broadcast â†’ confirm)
 
 The transaction lifecycle splits into independent, file-based phases.
 Envelopes are versioned JSON, strictly validated, hash-linked
@@ -90,7 +90,7 @@ npm run integration
 ```
 
 The script funds a fresh synthetic account and pays another fresh synthetic
-account through the full quote → sign → broadcast → confirm flow, verifies
+account through the full quote â†’ sign â†’ broadcast â†’ confirm flow, verifies
 balances and writes a **keyless** `integration-report.txt`. The same flow runs
 in CI via the manual `devnet-integration` workflow.
 
@@ -103,20 +103,40 @@ ARTAWALLET_MNEMONIC="<synthetic testnet faucet mnemonic>"   npx tsx src/cli.ts f
 Policy: one grant per address per 24 h, global daily cap (1000 grants),
 per-grant cap (10,000,000 uarta). State lives in `faucet-state.json`
 (atomic, mode 0600, gitignored). The grant runs through the full offline
-envelope flow against `arta-quantum-testnet-1` — wrong network refused.
+envelope flow against `arta-quantum-testnet-1` â€” wrong network refused.
+
+## Web prototype (read-only)
+
+`web/` holds a static prototype (vanilla JS + Tailwind CDN):
+
+- `index.html` ï¿½ landing placeholder for the future `artaquantum.*` domain;
+- `explorer.html` ï¿½ type an `arta1...` address to see balance, sequence and
+  recent transactions via a node's REST API (`[api]` must be enabled on the
+  node; the endpoint is stored in your browser only). **No private keys ever
+  enter the browser** ï¿½ the prototype only calls read-only endpoints.
+
+Deploy to Netlify (free tier): push the repo, then either drag the `web/`
+folder onto app.netlify.com/drop, or:
+
+```bash
+npm i -g netlify-cli
+netlify deploy --prod --dir=web        # uses netlify.toml (publish = "web")
+```
+
+Point `artaquantum.*` DNS at the Netlify site once the domain is registered.
 
 ## Repository layout
 
-- `src/adapter.ts` — `NetworkAdapter` boundary (chains plug in as new adapters)
-- `src/arta-quantum-devnet.ts` — `ArtaQuantumDevnetAdapter` implementation
-- `src/signer.ts` — in-memory mnemonic/ephemeral signers (SIGN_MODE_DIRECT)
-- `src/validate.ts`, `src/bech32.ts` — pure validation helpers
-- `src/envelope.ts` — versioned envelopes, hashing, nonce tracker, atomic IO
-- `src/offline.ts` — quote/sign/broadcast/confirm phase functions
-- `src/cli.ts` — headless CLI
-- `scripts/integration.ts` — manual devnet integration run
-- `test/` — unit tests (no network required)
-- `docs/adr/` — dependency and envelope decisions
+- `src/adapter.ts` â€” `NetworkAdapter` boundary (chains plug in as new adapters)
+- `src/arta-quantum-devnet.ts` â€” `ArtaQuantumDevnetAdapter` implementation
+- `src/signer.ts` â€” in-memory mnemonic/ephemeral signers (SIGN_MODE_DIRECT)
+- `src/validate.ts`, `src/bech32.ts` â€” pure validation helpers
+- `src/envelope.ts` â€” versioned envelopes, hashing, nonce tracker, atomic IO
+- `src/offline.ts` â€” quote/sign/broadcast/confirm phase functions
+- `src/cli.ts` â€” headless CLI
+- `scripts/integration.ts` â€” manual devnet integration run
+- `test/` â€” unit tests (no network required)
+- `docs/adr/` â€” dependency and envelope decisions
 
 ## Safety rules
 
