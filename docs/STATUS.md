@@ -58,6 +58,13 @@ no real funds, no UI wallet, no mobile app.
 - Envelope files: atomic, mode 0600, never overwritten; artifacts gitignored.
 - Text hygiene CI check: all tracked files valid UTF-8, no U+FFFD.
 
+## Testnet faucet (M6/PR2, 2026-12-22, PR #6)
+
+- `ArtaQuantumPublicTestnetAdapter` pinned to arta-quantum-testnet-1;
+  `faucet` CLI: 1 grant/address/24h, daily cap 1000, per-grant cap 10 uarta;
+  state file atomic 0600; mnemonic via env only; offline envelope flow.
+- Unit: 58/58 green (10 new faucet tests); CI PR #6 green.
+
 ## Limitations
 
 - Devnet-only adapter; any future network needs a new `NetworkAdapter`
