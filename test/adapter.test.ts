@@ -74,7 +74,11 @@ describe("transfer construction", () => {
       amountBase: "1000",
     });
     await expect(
-      adapter.sign(unsigned, { gasLimit: 87_548n, feeBase: "5000", gasPriceBase: "0.057" }, bob),
+      adapter.sign(
+        unsigned,
+        { gasLimit: 87_548n, feeBase: "5000", gasPriceBase: "0.057", feeDenom: "uarta" },
+        bob,
+      ),
     ).rejects.toThrow(/does not match fromAddress/);
   });
 });
