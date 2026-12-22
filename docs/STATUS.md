@@ -11,21 +11,21 @@ no real funds, no UI wallet, no mobile app.
 
 ## State
 
-| Item | State |
-|------|-------|
-| NetworkAdapter boundary | done (`src/adapter.ts`) |
-| ArtaQuantumDevnetAdapter | done (`src/arta-quantum-devnet.ts`) |
-| Chain-ID hard check (WrongNetworkError) | done — before any signing/broadcast |
-| Bech32 `arta` validation | done — prefix + 20-byte payload (own decoder) |
-| account/sequence/uarta balance queries | done — via CometBFT RPC gRPC-web transport |
-| MsgSend build + simulation + fee display | done — fee strictly `uarta` (0.057 uarta/gas default) |
-| SIGN_MODE_DIRECT signing | done — `chain_id`/`account_number` on SignDoc; sequence in AuthInfo |
-| Broadcast + inclusion (`code == 0`) | done |
-| Sequence-mismatch policy | done — deliver code 32 → refresh state → re-sign only after explicit `confirmRetry` approval |
-| In-memory keys only | done — mnemonic via env, ephemeral synthetic accounts; nothing persisted or logged |
-| Unit CI | green (24 tests: chain-ID, address, fee denom, amount/gas boundaries, signer determinism, transfer construction) |
-| Local integration run | PASS (2026-12-22, `integration-reports/2026-12-22-local-devnet.txt`) |
-| CI integration run | PASS (2026-12-22, workflow_dispatch run 50989083993: chain verified, fund/spend code=0, bob=400000 uarta) |
+| Item                                     | State                                                                                                            |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| NetworkAdapter boundary                  | done (`src/adapter.ts`)                                                                                          |
+| ArtaQuantumDevnetAdapter                 | done (`src/arta-quantum-devnet.ts`)                                                                              |
+| Chain-ID hard check (WrongNetworkError)  | done — before any signing/broadcast                                                                              |
+| Bech32 `arta` validation                 | done — prefix + 20-byte payload (own decoder)                                                                    |
+| account/sequence/uarta balance queries   | done — via CometBFT RPC gRPC-web transport                                                                       |
+| MsgSend build + simulation + fee display | done — fee strictly `uarta` (0.057 uarta/gas default)                                                            |
+| SIGN_MODE_DIRECT signing                 | done — `chain_id`/`account_number` on SignDoc; sequence in AuthInfo                                              |
+| Broadcast + inclusion (`code == 0`)      | done                                                                                                             |
+| Sequence-mismatch policy                 | done — deliver code 32 → refresh state → re-sign only after explicit `confirmRetry` approval                     |
+| In-memory keys only                      | done — mnemonic via env, ephemeral synthetic accounts; nothing persisted or logged                               |
+| Unit CI                                  | green (24 tests: chain-ID, address, fee denom, amount/gas boundaries, signer determinism, transfer construction) |
+| Local integration run                    | PASS (2026-12-22, `integration-reports/2026-12-22-local-devnet.txt`)                                             |
+| CI integration run                       | PASS (2026-12-22, workflow_dispatch run 50989083993: chain verified, fund/spend code=0, bob=400000 uarta)        |
 
 ## Integration facts (local run, 2026-12-22)
 
