@@ -156,6 +156,12 @@ export class ArtaQuantumDevnetAdapter implements NetworkAdapter {
     }
   }
 
+  /** Latest committed block height — used for envelope timeouts. */
+  async latestHeight(): Promise<bigint> {
+    await this.connect();
+    return BigInt(await this.requireClient.getHeight());
+  }
+
   async nodeChainId(): Promise<string> {
     await this.connect();
     return this.requireClient.getChainId();

@@ -6,3 +6,7 @@ coverage/
 .env.*
 integration-report*.txt
 !integration-reports/.gitkeep
+
+# offline envelope artifacts
+*.quote.json
+*.signed.json

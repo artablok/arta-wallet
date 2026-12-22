@@ -1,17 +1,29 @@
 /**
  * Minimal headless CLI for the Arta Quantum devnet vertical slice.
  *
- *   status                     node chain ID + wrong-network check
+ * Online helpers:
+ *   status                     node chain ID + wrong-network guard
  *   balance <address>          account state (number, sequence, uarta)
- *   transfer <to> <amount>     build + simulate; broadcast only with --yes
+ *   transfer <to> <amount>     one-shot transfer (dry-run unless --yes)
+ *
+ * Offline envelope phases (quote -> sign -> broadcast -> confirm):
+ *   quote --to ADDR --amount N --out FILE
+ *   sign --in FILE --out FILE [--allow-sequence-reuse]
+ *   broadcast --in FILE
+ *   confirm --txhash HASH
  *
  * The signing key comes from the ARTAWALLET_MNEMONIC environment variable
- * (devnet-only synthetic mnemonics). It is never printed.
+ * (devnet-only synthetic mnemonics). It is never printed. Envelope files
+ * are written atomically with mode 0600 and are never overwritten.
  */
+
+import { readFileSync } from "node:fs";
 
 import { ArtaQuantumDevnetAdapter } from "./arta-quantum-devnet.js";
 import { createMnemonicSigner } from "./signer.js";
 import { validateAmountBase } from "./validate.js";
+import { writeEnvelopeAtomic } from "./envelope.js";
+import { broadcastEnvelope, confirmEnvelope, quoteTransferEnvelope, signEnvelope } from "./offline.js";
 
 function usage(): never {
   console.error(
@@ -20,11 +32,33 @@ function usage(): never {
       "  arta-wallet status",
       "  arta-wallet balance <address>",
       "  arta-wallet transfer <to> <amount-uarta> [--memo TEXT] [--yes]",
+      "  arta-wallet quote --to <address> --amount <uarta> --out <file> [--memo TEXT]",
+      "  arta-wallet sign --in <file> --out <file> [--allow-sequence-reuse]",
+      "  arta-wallet broadcast --in <file>",
+      "  arta-wallet confirm --txhash <hash>",
       "",
-      "env: ARTAWALLET_MNEMONIC (required for transfer; never logged)",
+      "env: ARTAWALLET_MNEMONIC (required for transfer/quote; never logged)",
     ].join("\n"),
   );
   process.exit(2);
+}
+
+function flag(flags: string[], name: string): string | undefined {
+  const idx = flags.indexOf(name);
+  return idx >= 0 ? flags[idx + 1] : undefined;
+}
+
+async function mnemonicSigner(adapter: ArtaQuantumDevnetAdapter) {
+  const mnemonic = process.env["ARTAWALLET_MNEMONIC"];
+  if (!mnemonic) {
+    console.error("ARTAWALLET_MNEMONIC is required for this command");
+    process.exit(2);
+  }
+  return createMnemonicSigner(mnemonic, adapter.metadata.bech32Prefix);
+}
+
+function readJson(path: string): unknown {
+  return JSON.parse(readFileSync(path, "utf8")) as unknown;
 }
 
 async function main(): Promise<void> {
@@ -69,16 +103,9 @@ async function main(): Promise<void> {
       const [to, amount, ...flags] = rest;
       if (!to || !amount) usage();
       const yes = flags.includes("--yes");
-      const memoIdx = flags.indexOf("--memo");
-      const memo = memoIdx >= 0 ? (flags[memoIdx + 1] ?? "") : "";
-      const mnemonic = process.env["ARTAWALLET_MNEMONIC"];
-      if (!mnemonic) {
-        console.error("ARTAWALLET_MNEMONIC is required for transfer");
-        process.exit(2);
-      }
+      const memo = flag(flags, "--memo") ?? "";
       validateAmountBase(amount);
-
-      const signer = await createMnemonicSigner(mnemonic, adapter.metadata.bech32Prefix);
+      const signer = await mnemonicSigner(adapter);
       const unsigned = await adapter.buildTransfer({
         fromAddress: signer.address,
         toAddress: to,
@@ -117,6 +144,55 @@ async function main(): Promise<void> {
       console.log(
         JSON.stringify({ txHash, height: confirmation.height.toString(), success: confirmation.success }),
       );
+      return;
+    }
+
+    case "quote": {
+      const to = flag(rest, "--to");
+      const amount = flag(rest, "--amount");
+      const out = flag(rest, "--out");
+      const memo = flag(rest, "--memo") ?? "";
+      if (!to || !amount || !out) usage();
+      validateAmountBase(amount);
+      const signer = await mnemonicSigner(adapter);
+      const envelope = await quoteTransferEnvelope(adapter, signer, {
+        toAddress: to,
+        amountBase: amount,
+        memo,
+      });
+      writeEnvelopeAtomic(out, envelope);
+      console.log(`unsigned envelope written to ${out} (requestId ${envelope.requestId})`);
+      return;
+    }
+
+    case "sign": {
+      const input = flag(rest, "--in");
+      const out = flag(rest, "--out");
+      if (!input || !out) usage();
+      const signer = await mnemonicSigner(adapter);
+      const envelope = readJson(input);
+      const signed = await signEnvelope(adapter, signer, envelope, {
+        allowSequenceReuse: rest.includes("--allow-sequence-reuse"),
+      });
+      writeEnvelopeAtomic(out, signed);
+      console.log(`signed envelope written to ${out} (requestSha256 ${signed.requestSha256.slice(0, 16)}…)`);
+      return;
+    }
+
+    case "broadcast": {
+      const input = flag(rest, "--in");
+      if (!input) usage();
+      const signed = readJson(input);
+      const { txHash } = await broadcastEnvelope(adapter, signed);
+      console.log(`broadcast accepted, txhash: ${txHash}`);
+      return;
+    }
+
+    case "confirm": {
+      const txHash = flag(rest, "--txhash");
+      if (!txHash) usage();
+      const result = await confirmEnvelope(adapter, txHash);
+      console.log(JSON.stringify({ txHash, height: result.height.toString(), code: result.code }));
       return;
     }
 
