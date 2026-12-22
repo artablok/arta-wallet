@@ -65,6 +65,13 @@ no real funds, no UI wallet, no mobile app.
   state file atomic 0600; mnemonic via env only; offline envelope flow.
 - Unit: 58/58 green (10 new faucet tests); CI PR #6 green.
 
+## Web prototype (PR4, 2026-12-22, PR #8)
+
+- `web/`: static read-only prototype — landing placeholder for artaquantum.*
+  and arta1 address explorer (balance/sequence/recent txs via node REST).
+- No keys in the browser; netlify.toml publish=web + security headers.
+- CI PR #8 green (58/58 unit tests).
+
 ## Limitations
 
 - Devnet-only adapter; any future network needs a new `NetworkAdapter`
