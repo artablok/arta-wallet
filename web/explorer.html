@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Arta Quantum — read-only explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-950 text-slate-100">
+    <main class="mx-auto max-w-3xl px-6 py-12">
+      <nav class="text-sm text-slate-400">
+        <a href="index.html" class="hover:text-slate-200">← Arta Quantum</a>
+      </nav>
+      <h1 class="mt-2 text-3xl font-bold">Read-only explorer</h1>
+      <p class="mt-2 text-sm text-slate-400">
+        Queries a node's REST API (LCD). No keys, no signing — the browser never
+        handles private material.
+      </p>
+
+      <form id="f" class="mt-6 flex gap-2">
+        <input
+          id="addr"
+          name="addr"
+          placeholder="arta1…"
+          autocomplete="off"
+          spellcheck="false"
+          class="flex-1 rounded bg-slate-900 px-3 py-2 font-mono text-sm outline-none ring-indigo-600 focus:ring"
+        />
+        <button class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
+          Look up
+        </button>
+      </form>
+      <p class="mt-2 text-xs text-slate-500">
+        REST endpoint:
+        <input
+          id="lcd"
+          class="w-72 rounded bg-slate-900 px-2 py-1 font-mono text-xs outline-none ring-indigo-600 focus:ring"
+          value="http://127.0.0.1:1317"
+        />
+        (node must enable <code>[api]</code>; stored locally)
+      </p>
+
+      <section id="out" class="mt-8 space-y-6"></section>
+
+      <script>
+        // --- minimal bech32 address sanity (prefix + length) ---
+        function plausibleArta(addr) {
+          return /^arta1[023456789acdefghjklmnpqrstuvwxyz]{38,58}$/.test(addr);
+        }
+
+        const lcd = document.getElementById("lcd");
+        lcd.value = localStorage.getItem("arta_lcd") || lcd.value;
+        lcd.addEventListener("change", () => localStorage.setItem("arta_lcd", lcd.value));
+
+        const out = document.getElementById("out");
+        const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+
+        async function jget(path) {
+          const r = await fetch(lcd.value.replace(/\/$/, "") + path);
+          if (!r.ok) throw new Error(path + " → HTTP " + r.status);
+          return r.json();
+        }
+
+        function row(k, v) {
+          return (
+            '<div class="flex justify-between gap-4 border-b border-slate-800 py-2 text-sm">' +
+            '<span class="text-slate-400">' + esc(k) + "</span>" +
+            '<span class="break-all font-mono text-right">' + esc(v) + "</span></div>"
+          );
+        }
+
+        async function lookup(addr) {
+          out.innerHTML = "";
+          if (!plausibleArta(addr)) {
+            out.innerHTML =
+              '<p class="rounded border border-red-900 bg-red-950 p-3 text-sm text-red-300">Invalid arta1 address.</p>';
+            return;
+          }
+          try {
+            const bal = await jget("/cosmos/bank/v1beta1/balances/" + addr);
+            const acc = await jget("/cosmos/auth/v1beta1/accounts/" + addr);
+            const txs = await jget(
+              "/cosmos/tx/v1beta1/txs?events=message.sender='" +
+                encodeURIComponent(addr) +
+                "'&order_by=2&pagination.limit=5"
+            ).catch(() => null);
+
+            const uarta =
+              (bal.balances || []).find((b) => b.denom === "uarta")?.amount || "0";
+            const base = acc.account;
+            const seq =
+              base?.sequence ??
+              base?.base_account?.sequence ??
+              base?.value?.sequence ??
+              "0";
+
+            let html = '<div class="rounded-xl border border-slate-800 bg-slate-900 p-5">';
+            html += '<h2 class="mb-2 font-semibold">Account</h2>';
+            html += row("address", addr);
+            html += row("balance", uarta + " uarta");
+            html += row("sequence", String(seq));
+            html += "</div>";
+
+            html += '<div class="rounded-xl border border-slate-800 bg-slate-900 p-5">';
+            html += '<h2 class="mb-2 font-semibold">Recent transactions (max 5)</h2>';
+            if (txs && txs.tx_responses && txs.tx_responses.length > 0) {
+              for (const t of txs.tx_responses) {
+                html += row("height " + t.height, t.txhash.slice(0, 16) + "… code " + t.code);
+              }
+            } else {
+              html += '<p class="text-sm text-slate-500">No indexed transactions found.</p>';
+            }
+            html += "</div>";
+            out.innerHTML = html;
+          } catch (e) {
+            out.innerHTML =
+              '<p class="rounded border border-red-900 bg-red-950 p-3 text-sm text-red-300">Query failed: ' +
+              esc(e.message) +
+              "</p>";
+          }
+        }
+
+        document.getElementById("f").addEventListener("submit", (e) => {
+          e.preventDefault();
+          lookup(document.getElementById("addr").value.trim());
+        });
+      </script>
+    </main>
+  </body>
+</html>
