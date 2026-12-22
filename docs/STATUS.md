@@ -1,0 +1,51 @@
+# Project status
+
+**Owner:** Arta Blockchain LLC
+**Last updated:** 2026-12-22 — M5 devnet vertical slice implemented
+
+## Scope
+
+Headless TypeScript adapter + minimal CLI for Arta Quantum, per
+arta-quantum/docs/wallet-integration.md. **Test-only:** no mainnet signing,
+no real funds, no UI wallet, no mobile app.
+
+## State
+
+| Item                                     | State                                                                                                            |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| NetworkAdapter boundary                  | done (`src/adapter.ts`)                                                                                          |
+| ArtaQuantumDevnetAdapter                 | done (`src/arta-quantum-devnet.ts`)                                                                              |
+| Chain-ID hard check (WrongNetworkError)  | done — before any signing/broadcast                                                                              |
+| Bech32 `arta` validation                 | done — prefix + 20-byte payload (own decoder)                                                                    |
+| account/sequence/uarta balance queries   | done — via CometBFT RPC gRPC-web transport                                                                       |
+| MsgSend build + simulation + fee display | done — fee strictly `uarta` (0.057 uarta/gas default)                                                            |
+| SIGN_MODE_DIRECT signing                 | done — `chain_id`/`account_number` on SignDoc; sequence in AuthInfo                                              |
+| Broadcast + inclusion (`code == 0`)      | done                                                                                                             |
+| Sequence-mismatch policy                 | done — deliver code 32 → refresh state → re-sign only after explicit `confirmRetry` approval                     |
+| In-memory keys only                      | done — mnemonic via env, ephemeral synthetic accounts; nothing persisted or logged                               |
+| Unit CI                                  | green (24 tests: chain-ID, address, fee denom, amount/gas boundaries, signer determinism, transfer construction) |
+| Local integration run                    | PASS (2026-12-22, `integration-reports/2026-12-22-local-devnet.txt`)                                             |
+| CI integration run                       | PASS (2026-12-22, workflow_dispatch run 50989083993: chain verified, fund/spend code=0, bob=400000 uarta)        |
+
+## Integration facts (local run, 2026-12-22)
+
+- chain `arta-quantum-devnet-1` verified against node RPC
+- faucet → synthetic alice: 1,000,000 uarta, tx code 0 (height 151)
+- alice → synthetic bob: 400,000 uarta, tx code 0 (height 153)
+- bob final balance exactly 400,000 uarta; alice 594,421 uarta after fee
+- report contains addresses and tx hashes only — no keys
+
+## Limitations
+
+- Devnet-only adapter; any future network needs a new `NetworkAdapter`
+  implementation plus metadata/test vectors.
+- `decimals = 6` and the 0.057 uarta/gas default are devnet assumptions from
+  the spec, not committed economics.
+- No PQ key types; ML-DSA stays research-only in arta-quantum.
+- Integration workflow is manual (`workflow_dispatch`) by design.
+
+## Next owner-gated decisions
+
+1. Wallet UX / product direction (out of scope here — headless only).
+2. Any real network credentials or hardware-wallet support.
+3. Fee/economics parameters for any future testnet.
