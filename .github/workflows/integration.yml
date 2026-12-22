@@ -42,9 +42,12 @@ jobs:
         working-directory: arta-wallet
         env:
           ARTA_RPC: http://127.0.0.1:26657
-          ARTA_FAUCET_MNEMONIC: ${{ secrets.ARTA_DEVNET_FAUCET_MNEMONIC }}
           ARTA_INTEGRATION_OUT: integration-report.txt
-        run: npm run integration
+        run: |
+          # The devnet generates fresh disposable validator mnemonics at setup
+          # time; the job reads the synthetic mnemonic from its artifacts.
+          MNEMONIC=$(jq -r '.secret' ../arta-quantum/devnet/.artifacts/node0/artad/key_seed.json)
+          ARTA_FAUCET_MNEMONIC="$MNEMONIC" npm run integration
       - name: upload integration report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

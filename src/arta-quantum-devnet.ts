@@ -48,7 +48,7 @@ export class ArtaQuantumDevnetAdapter implements NetworkAdapter {
   readonly metadata: ChainMetadata;
   private readonly gasPriceMillibase: bigint;
   private client: StargateClient | null = null;
-  private simClient: SigningStargateClient | null = null;
+  private simClients = new Map<string, SigningStargateClient>();
   private readonly registry = new Registry();
   /** Freshly generated synthetic accounts (see integration flow). */
   readonly keyRing: TxSigner[] = [];
@@ -79,7 +79,9 @@ export class ArtaQuantumDevnetAdapter implements NetworkAdapter {
   }
 
   private async simulateClient(signer: TxSigner): Promise<SigningStargateClient> {
-    if (!this.simClient) {
+    const cached = this.simClients.get(signer.address);
+    if (cached) return cached;
+    {
       const offline: OfflineDirectSigner = {
         getAccounts: async () => [
           {
@@ -103,9 +105,10 @@ export class ArtaQuantumDevnetAdapter implements NetworkAdapter {
           };
         },
       };
-      this.simClient = await SigningStargateClient.connectWithSigner(this.metadata.rpcUrl, offline);
+      const client = await SigningStargateClient.connectWithSigner(this.metadata.rpcUrl, offline);
+      this.simClients.set(signer.address, client);
+      return client;
     }
-    return this.simClient;
   }
 
   async nodeChainId(): Promise<string> {

@@ -1,0 +1,14 @@
+# Arta Wallet devnet integration report
+date: 2026-12-22T06:13:31.242Z
+rpc: http://127.0.0.1:26657
+chain-id: arta-quantum-devnet-1 (verified against node)
+faucet: arta135vz8gv57nttler008v4q0p4kxaqrftrpk8f0a
+synthetic alice: arta19yeskkg03tyaz3g0n82nhpytl3letv9ery0hmh
+synthetic bob: arta1yeflmt8atj6x0ja8dwauswnt0fnvx5du0nsm26
+faucet balance: 398995455 uarta (sequence 2)
+fund tx: 182E994BF86577AA6DC1AF2C7EA36F750689B9869FE286029631D632A52FA124 height=151 code=0
+alice balance after fund: 1000000 uarta
+spend tx: A3C04B5AB2066C0CBC9AF1D580C6CFE30F05C7C40D12DDFF006D11E58204E5B0 height=153 code=0
+alice final balance: 594421 uarta
+bob final balance: 400000 uarta
+RESULT: PASS
