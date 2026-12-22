@@ -35,6 +35,18 @@ no real funds, no UI wallet, no mobile app.
 - bob final balance exactly 400,000 uarta; alice 594,421 uarta after fee
 - report contains addresses and tx hashes only — no keys
 
+## Hardening (M5a, 2026-12-22, PR #2)
+
+- Adapter rejects chainId/bech32Prefix/baseDenom overrides at construction
+  (DevnetIdentityError); only rpcUrl/gasPriceMillibase are configurable.
+- Sequence retry refreshes accountNumber AND sequence; no infinite loop on
+  repeated code 32.
+- FeeQuote.gasPriceBase reflects the configured gas price; feeDenom verified
+  before signing.
+- integration.yml pins arta-quantum to commit 386c51e094309aad2c2ac2459404382d33c62161
+  via a workflow input (default = that SHA).
+- ADR-001 dependencies document present with versions and update policy.
+
 ## Limitations
 
 - Devnet-only adapter; any future network needs a new `NetworkAdapter`
