@@ -10,3 +10,4 @@ integration-report*.txt
 # offline envelope artifacts
 *.quote.json
 *.signed.json
+faucet-state.json

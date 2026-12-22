@@ -71,10 +71,36 @@ export interface ArtaQuantumAdapterOptions {
   readonly gasPriceMillibase?: bigint;
 }
 
+/** Chain identity pinned in code — never user-configurable. */
+export interface ArtaChainIdentity {
+  readonly chainId: string;
+  readonly bech32Prefix: string;
+  readonly baseDenom: string;
+  readonly displayDenom: string;
+  readonly decimals: number;
+}
+
 /** Constants pinned by the wallet-integration spec for the devnet. */
 export const DEVNET_CHAIN_ID = "arta-quantum-devnet-1";
 export const DEVNET_BECH32_PREFIX = "arta";
 export const DEVNET_BASE_DENOM = "uarta";
+
+export const DEVNET_IDENTITY: ArtaChainIdentity = {
+  chainId: DEVNET_CHAIN_ID,
+  bech32Prefix: DEVNET_BECH32_PREFIX,
+  baseDenom: DEVNET_BASE_DENOM,
+  displayDenom: "ARTA",
+  decimals: 6,
+};
+
+/** Public testnet identity (owner decision, 2026-12-22). */
+export const TESTNET_IDENTITY: ArtaChainIdentity = {
+  chainId: "arta-quantum-testnet-1",
+  bech32Prefix: DEVNET_BECH32_PREFIX,
+  baseDenom: DEVNET_BASE_DENOM,
+  displayDenom: "ARTA",
+  decimals: 6,
+};
 
 export class DevnetIdentityError extends Error {
   constructor(field: string, value: string) {
@@ -84,6 +110,9 @@ export class DevnetIdentityError extends Error {
 }
 
 export class ArtaQuantumDevnetAdapter implements NetworkAdapter {
+  /** Subclasses (e.g. the public testnet adapter) pin a different identity. */
+  protected static readonly identity: ArtaChainIdentity = DEVNET_IDENTITY;
+
   readonly metadata: ChainMetadata;
   private readonly gasPriceMillibase: bigint;
   private client: StargateClient | null = null;
@@ -100,12 +129,13 @@ export class ArtaQuantumDevnetAdapter implements NetworkAdapter {
         throw new DevnetIdentityError(field, String(overrides[field]));
       }
     }
+    const identity = (this.constructor as typeof ArtaQuantumDevnetAdapter).identity;
     this.metadata = {
-      chainId: DEVNET_CHAIN_ID,
-      bech32Prefix: DEVNET_BECH32_PREFIX,
-      baseDenom: DEVNET_BASE_DENOM,
-      displayDenom: "ARTA",
-      decimals: 6,
+      chainId: identity.chainId,
+      bech32Prefix: identity.bech32Prefix,
+      baseDenom: identity.baseDenom,
+      displayDenom: identity.displayDenom,
+      decimals: identity.decimals,
       rpcUrl: metadata.rpcUrl ?? "http://127.0.0.1:26657",
     };
     this.gasPriceMillibase = options.gasPriceMillibase ?? GAS_PRICE_MILLIBASE;

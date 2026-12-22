@@ -24,6 +24,7 @@ import { createMnemonicSigner } from "./signer.js";
 import { validateAmountBase } from "./validate.js";
 import { writeEnvelopeAtomic } from "./envelope.js";
 import { broadcastEnvelope, confirmEnvelope, quoteTransferEnvelope, signEnvelope } from "./offline.js";
+import { FAUCET_DEFAULT_AMOUNT, grantFaucet } from "./faucet.js";
 
 function usage(): never {
   console.error(
@@ -36,6 +37,7 @@ function usage(): never {
       "  arta-wallet sign --in <file> --out <file> [--allow-sequence-reuse]",
       "  arta-wallet broadcast --in <file>",
       "  arta-wallet confirm --txhash <hash>",
+      "  arta-wallet faucet --to <address> [--amount <uarta>] [--state <file>]",
       "",
       "env: ARTAWALLET_MNEMONIC (required for transfer/quote; never logged)",
     ].join("\n"),
@@ -185,6 +187,23 @@ async function main(): Promise<void> {
       const signed = readJson(input);
       const { txHash } = await broadcastEnvelope(adapter, signed);
       console.log(`broadcast accepted, txhash: ${txHash}`);
+      return;
+    }
+
+    case "faucet": {
+      const to = flag(rest, "--to");
+      const amount = flag(rest, "--amount") ?? FAUCET_DEFAULT_AMOUNT;
+      const statePath = flag(rest, "--state") ?? "faucet-state.json";
+      if (!to) usage();
+      const signer = await mnemonicSigner(adapter);
+      const { txHash, height } = await grantFaucet({
+        signer,
+        toAddress: to,
+        amountBase: amount,
+        statePath,
+        rpcUrl: process.env["ARTA_RPC"] ?? "http://127.0.0.1:26657",
+      });
+      console.log(JSON.stringify({ txHash, height: height.toString(), to, amountBase: amount }));
       return;
     }
 

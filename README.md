@@ -94,6 +94,17 @@ account through the full quote → sign → broadcast → confirm flow, verifies
 balances and writes a **keyless** `integration-report.txt`. The same flow runs
 in CI via the manual `devnet-integration` workflow.
 
+## Testnet faucet (CLI, no web server)
+
+```bash
+ARTAWALLET_MNEMONIC="<synthetic testnet faucet mnemonic>"   npx tsx src/cli.ts faucet --to arta1...recipient... --amount 1000000
+```
+
+Policy: one grant per address per 24 h, global daily cap (1000 grants),
+per-grant cap (10,000,000 uarta). State lives in `faucet-state.json`
+(atomic, mode 0600, gitignored). The grant runs through the full offline
+envelope flow against `arta-quantum-testnet-1` — wrong network refused.
+
 ## Repository layout
 
 - `src/adapter.ts` — `NetworkAdapter` boundary (chains plug in as new adapters)
