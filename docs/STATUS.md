@@ -72,6 +72,18 @@ no real funds, no UI wallet, no mobile app.
 - No keys in the browser; netlify.toml publish=web + security headers.
 - CI PR #8 green (58/58 unit tests).
 
+## Web mainnet update (2026-12-23, PR #10)
+
+- Landing switched to the running mainnet `arta-quantum-1` (December 2026):
+  live LCD stats (height / bonded validators / uarta supply), connect
+  section (endpoints http://188.137.234.131:1317 / :26657, min gas
+  0.057uarta), explorer/GitHub buttons.
+- Explorer defaults to the public LCD; per arta1 address: liquid balance,
+  staked per validator, rewards per validator, recent txs (sender query,
+  recipient fallback). Read-only, no keys in the browser.
+- Verified live pre-merge: height 10202, 3 bonded validators, uarta-only
+  supply. CI PR #10 green.
+
 ## Limitations
 
 - Devnet-only adapter; any future network needs a new `NetworkAdapter`
