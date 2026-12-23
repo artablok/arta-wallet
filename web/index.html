@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Arta Quantum — public testnet</title>
+    <title>Arta Quantum — mainnet</title>
     <meta
       name="description"
-      content="Arta Quantum public testnet (arta-quantum-testnet-1). In development by Arta Blockchain LLC — no token value implied."
+      content="Arta Quantum mainnet (arta-quantum-1). Sovereign proof-of-stake, uarta/ARTA with 6 decimals. By Arta Blockchain LLC."
     />
     <script src="https://cdn.tailwindcss.com"></script>
   </head>
@@ -15,39 +15,106 @@
       <p class="text-sm uppercase tracking-widest text-indigo-400">Arta Blockchain LLC</p>
       <h1 class="mt-3 text-4xl font-bold">Arta Quantum</h1>
       <p class="mt-4 text-lg text-slate-300">
-        A sovereign proof-of-stake blockchain in development — mobile-first design,
-        seconds-to-finality, and a rehearsed post-quantum migration path.
+        A sovereign proof-of-stake blockchain — mobile-first design, seconds-to-finality,
+        and a rehearsed post-quantum migration path. Mainnet launched December 2026.
       </p>
 
+      <div class="mt-10 grid gap-4 sm:grid-cols-3" id="stats">
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <p class="text-xs uppercase tracking-wide text-slate-500">Block height</p>
+          <p class="mt-1 text-2xl font-semibold" id="height">—</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <p class="text-xs uppercase tracking-wide text-slate-500">Validators</p>
+          <p class="mt-1 text-2xl font-semibold" id="validators">—</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <p class="text-xs uppercase tracking-wide text-slate-500">Supply (uarta)</p>
+          <p class="mt-1 break-all text-2xl font-semibold" id="supply">—</p>
+        </div>
+      </div>
+      <p class="mt-2 text-xs text-slate-600" id="stats-note">live from the public LCD endpoint</p>
+
       <div class="mt-10 rounded-xl border border-slate-800 bg-slate-900 p-6">
-        <h2 class="text-xl font-semibold">Public testnet</h2>
-        <p class="mt-2 text-slate-300">
-          <code class="rounded bg-slate-800 px-1">arta-quantum-testnet-1</code> —
-          clean genesis, uarta-only, decimals 6. The testnet snapshot is not final
-          economics.
-        </p>
-        <div class="mt-4 flex flex-wrap gap-3 text-sm">
+        <h2 class="text-xl font-semibold">Connect to the network</h2>
+        <dl class="mt-4 space-y-2 text-sm">
+          <div class="flex justify-between gap-4">
+            <dt class="text-slate-400">Chain ID</dt>
+            <dd class="font-mono">arta-quantum-1</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-slate-400">Decimals / denom</dt>
+            <dd class="font-mono">6 / uarta (display: ARTA)</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-slate-400">LCD (REST)</dt>
+            <dd class="break-all font-mono">http://188.137.234.131:1317</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-slate-400">RPC (CometBFT)</dt>
+            <dd class="break-all font-mono">http://188.137.234.131:26657</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-slate-400">Minimum gas price</dt>
+            <dd class="font-mono">0.057uarta</dd>
+          </div>
+        </dl>
+        <div class="mt-6 flex flex-wrap gap-3 text-sm">
           <a class="rounded bg-indigo-600 px-4 py-2 font-medium hover:bg-indigo-500" href="explorer.html"
-            >Read-only explorer</a
+            >Open explorer</a
           >
           <a
             class="rounded border border-slate-700 px-4 py-2 hover:border-slate-500"
-            href="https://github.com/artablok/arta-quantum/tree/main/testnet"
-            >Node guide</a
-          >
-          <a
-            class="rounded border border-slate-700 px-4 py-2 hover:border-slate-500"
-            href="https://github.com/artablok/arta-wallet"
-            >Wallet repo</a
+            href="https://github.com/artablok/arta-quantum"
+            >GitHub</a
           >
         </div>
       </div>
 
       <p class="mt-10 text-xs text-slate-500">
         Domain placeholder: <code>artaquantum.*</code> — configure DNS when the landing
-        domain is registered. Nothing on this page is financial advice; no mainnet or
-        token value exists.
+        domain is registered. Live values are read from the public LCD endpoint in your
+        browser; nothing here is financial advice.
       </p>
     </main>
+
+    <script>
+      const LCD = "http://188.137.234.131:1317";
+      async function jget(path) {
+        const r = await fetch(LCD + path);
+        if (!r.ok) throw new Error(path + " -> HTTP " + r.status);
+        return r.json();
+      }
+      function fmtUarta(amount) {
+        try {
+          return (BigInt(amount) / 1_000_000n).toLocaleString("en-US") + " ARTA";
+        } catch {
+          return amount + " uarta";
+        }
+      }
+      async function loadStats() {
+        try {
+          const [latest, validators, supply] = await Promise.all([
+            jget("/cosmos/base/tendermint/v1beta1/blocks/latest"),
+            jget("/cosmos/staking/v1beta1/validators?pagination.limit=200"),
+            jget("/cosmos/bank/v1beta1/supply"),
+          ]);
+          document.getElementById("height").textContent =
+            latest.block.header.height || "-";
+          const bonded = (validators.validators || []).filter(
+            (v) => v.status === "BOND_STATUS_BONDED"
+          ).length;
+          document.getElementById("validators").textContent =
+            String(bonded || validators.pagination?.total || "0");
+          const uarta = (supply.supply || []).find((c) => c.denom === "uarta");
+          document.getElementById("supply").textContent = uarta ? fmtUarta(uarta.amount) : "-";
+        } catch (e) {
+          document.getElementById("stats-note").textContent =
+            "live query failed: " + e.message;
+        }
+      }
+      loadStats();
+      setInterval(loadStats, 15000);
+    </script>
   </body>
 </html>
