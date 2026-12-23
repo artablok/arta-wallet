@@ -6,7 +6,7 @@
     <title>Arta Quantum — mainnet</title>
     <meta
       name="description"
-      content="Arta Quantum mainnet (arta-quantum-1). Sovereign proof-of-stake, uarta/ARTA with 6 decimals. By Arta Blockchain LLC."
+      content="Arta Quantum mainnet (arta-quantum-1). Sovereign proof-of-stake, art/ART with 6 decimals. By Arta Blockchain LLC."
     />
     <script src="https://cdn.tailwindcss.com"></script>
   </head>
@@ -29,7 +29,7 @@
           <p class="mt-1 text-2xl font-semibold" id="validators">—</p>
         </div>
         <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-          <p class="text-xs uppercase tracking-wide text-slate-500">Supply (uarta)</p>
+          <p class="text-xs uppercase tracking-wide text-slate-500">Supply (art)</p>
           <p class="mt-1 break-all text-2xl font-semibold" id="supply">—</p>
         </div>
       </div>
@@ -44,11 +44,11 @@
           </div>
           <div class="flex justify-between gap-4">
             <dt class="text-slate-400">Decimals / denom</dt>
-            <dd class="font-mono">6 / uarta (display: ARTA)</dd>
+            <dd class="font-mono">6 / art (display: ART)</dd>
           </div>
           <div class="flex justify-between gap-4">
             <dt class="text-slate-400">LCD (REST)</dt>
-            <dd class="break-all font-mono">http://188.137.234.131:1317</dd>
+            <dd class="break-all font-mono">https://api.artaquantum.com</dd>
           </div>
           <div class="flex justify-between gap-4">
             <dt class="text-slate-400">RPC (CometBFT)</dt>
@@ -56,7 +56,7 @@
           </div>
           <div class="flex justify-between gap-4">
             <dt class="text-slate-400">Minimum gas price</dt>
-            <dd class="font-mono">0.057uarta</dd>
+            <dd class="font-mono">0.057art</dd>
           </div>
         </dl>
         <div class="mt-6 flex flex-wrap gap-3 text-sm">
@@ -79,17 +79,17 @@
     </main>
 
     <script>
-      const LCD = "http://188.137.234.131:1317";
+      const LCD = "https://api.artaquantum.com";
       async function jget(path) {
         const r = await fetch(LCD + path);
         if (!r.ok) throw new Error(path + " -> HTTP " + r.status);
         return r.json();
       }
-      function fmtUarta(amount) {
+      function fmtArt(amount) {
         try {
-          return (BigInt(amount) / 1_000_000n).toLocaleString("en-US") + " ARTA";
+          return (BigInt(amount) / 1_000_000n).toLocaleString("en-US") + " ART";
         } catch {
-          return amount + " uarta";
+          return amount + " art";
         }
       }
       async function loadStats() {
@@ -106,8 +106,8 @@
           ).length;
           document.getElementById("validators").textContent =
             String(bonded || validators.pagination?.total || "0");
-          const uarta = (supply.supply || []).find((c) => c.denom === "uarta");
-          document.getElementById("supply").textContent = uarta ? fmtUarta(uarta.amount) : "-";
+          const art = (supply.supply || []).find((c) => c.denom === "art");
+          document.getElementById("supply").textContent = art ? fmtArt(art.amount) : "-";
         } catch (e) {
           document.getElementById("stats-note").textContent =
             "live query failed: " + e.message;
