@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Arta Quantum — watch-only wallet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-950 text-slate-100">
+    <main class="mx-auto max-w-3xl px-6 py-12">
+      <nav class="flex gap-4 text-sm text-slate-400">
+        <a href="index.html" class="hover:text-slate-200">&larr; Arta Quantum</a>
+        <a href="explorer.html" class="hover:text-slate-200">Explorer</a>
+      </nav>
+      <h1 class="mt-2 text-3xl font-bold">Watch-only wallet</h1>
+      <p class="mt-2 text-sm text-slate-400">
+        Track an <code class="rounded bg-slate-800 px-1">arta1...</code> address on chain
+        <code class="rounded bg-slate-800 px-1">arta-quantum-1</code> via the public LCD.
+        The address stays in your browser; <strong>no keys, no signing, no sending</strong> —
+        this page is read-only.
+      </p>
+
+      <form id="f" class="mt-6 flex gap-2">
+        <input
+          id="addr"
+          name="addr"
+          placeholder="arta1&hellip;"
+          autocomplete="off"
+          spellcheck="false"
+          class="flex-1 rounded bg-slate-900 px-3 py-2 font-mono text-sm outline-none ring-indigo-600 focus:ring"
+        />
+        <button class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
+          Watch
+        </button>
+        <button
+          type="button"
+          id="forget"
+          class="rounded border border-slate-700 px-4 py-2 text-sm hover:border-slate-500"
+        >
+          Forget
+        </button>
+      </form>
+      <p class="mt-2 text-xs text-slate-500">
+        LCD endpoint:
+        <span class="font-mono">https://api.artaquantum.com</span>
+      </p>
+
+      <section id="out" class="mt-8 space-y-6"></section>
+
+      <script>
+        const LCD = "https://api.artaquantum.com";
+        const HRP = "arta";
+
+        // --- bech32 decode with checksum (BIP-0173) ---
+        const CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+        const GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+        function hrpExpand(hrp) {
+          const r = [];
+          for (let i = 0; i < hrp.length; i++) r.push(hrp.charCodeAt(i) >> 5);
+          r.push(0);
+          for (let i = 0; i < hrp.length; i++) r.push(hrp.charCodeAt(i) & 31);
+          return r;
+        }
+        function polymod(values) {
+          let chk = 1;
+          for (const v of values) {
+            const top = chk >> 25;
+            chk = ((chk & 0x1ffffff) << 5) ^ v;
+            for (let i = 0; i < 5; i++) if ((top >> i) & 1) chk ^= GEN[i];
+          }
+          return chk;
+        }
+        function convertBits(data, from, to, pad) {
+          let acc = 0, bits = 0;
+          const ret = [];
+          const maxv = (1 << to) - 1;
+          for (const v of data) {
+            acc = (acc << from) | v;
+            bits += from;
+            while (bits >= to) {
+              bits -= to;
+              ret.push((acc >> bits) & maxv);
+            }
+          }
+          if (pad && bits > 0) ret.push((acc << (to - bits)) & maxv);
+          return ret;
+        }
+        function decodeBech32(addr) {
+          if (addr !== addr.toLowerCase() && addr !== addr.toUpperCase())
+            throw new Error("mixed case");
+          const a = addr.toLowerCase();
+          const sep = a.lastIndexOf("1");
+          if (sep < 1 || sep + 7 > a.length) throw new Error("bad shape");
+          const hrp = a.slice(0, sep);
+          const data = [];
+          for (const ch of a.slice(sep + 1)) {
+            const v = CHARSET.indexOf(ch);
+            if (v < 0) throw new Error("bad charset");
+            data.push(v);
+          }
+          if (polymod(hrpExpand(hrp).concat(data)) !== 1)
+            throw new Error("checksum");
+          return { hrp, bytes: convertBits(data.slice(0, -6), 5, 8, false) };
+        }
+        function validateArta(addr) {
+          const d = decodeBech32(String(addr || "").trim());
+          if (d.hrp !== HRP) throw new Error('expected prefix "arta"');
+          if (d.bytes.length !== 20) throw new Error("payload must be 20 bytes");
+          return true;
+        }
+
+        const out = document.getElementById("out");
+        const esc = (s) =>
+          String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+
+        async function jget(path) {
+          const r = await fetch(LCD + path);
+          if (!r.ok) {
+            const body = await r.text().catch(() => "");
+            throw new Error(path + " -> HTTP " + r.status + (body ? ": " + body.slice(0, 120) : ""));
+          }
+          return r.json();
+        }
+
+        function row(k, v) {
+          return (
+            '<div class="flex justify-between gap-4 border-b border-slate-800 py-2 text-sm">' +
+            '<span class="shrink-0 text-slate-400">' + esc(k) + "</span>" +
+            '<span class="break-all text-right font-mono">' + v + "</span></div>"
+          );
+        }
+        function card(title, inner) {
+          return (
+            '<div class="rounded-xl border border-slate-800 bg-slate-900 p-5">' +
+            '<h2 class="mb-2 font-semibold">' + esc(title) + "</h2>" + inner + "</div>"
+          );
+        }
+        function short(v) {
+          return esc(v.slice(0, 24)) + "&hellip;";
+        }
+
+        async function recentTxs(addr) {
+          const enc = encodeURIComponent(addr);
+          try {
+            const d = await jget(
+              "/cosmos/tx/v1beta1/txs?events=message.sender='" + enc +
+                "'&order_by=2&pagination.limit=5"
+            );
+            if (d.tx_responses && d.tx_responses.length > 0) return d.tx_responses;
+          } catch (_) { /* fall through */ }
+          const d = await jget(
+            "/cosmos/tx/v1beta1/txs?events=transfer.recipient='" + enc +
+              "'&order_by=2&pagination.limit=5"
+          );
+          return d.tx_responses || [];
+        }
+
+        async function load(addr) {
+          out.innerHTML = "";
+          try {
+            validateArta(addr);
+          } catch (e) {
+            out.innerHTML =
+              '<p class="rounded border border-red-900 bg-red-950 p-3 text-sm text-red-300">Invalid arta1 address: ' +
+              esc(e.message) + "</p>";
+            return;
+          }
+          try {
+            const [bal, delegations, rewards, txs] = await Promise.all([
+              jget("/cosmos/bank/v1beta1/balances/" + addr),
+              jget("/cosmos/staking/v1beta1/delegations/" + addr).catch(() => null),
+              jget("/cosmos/distribution/v1beta1/delegators/" + addr + "/rewards").catch(() => null),
+              recentTxs(addr).catch(() => []),
+            ]);
+
+            const art = (bal.balances || []).find((b) => b.denom === "art")?.amount || "0";
+
+            let html = card(
+              "Account",
+              row("address", esc(addr)) + row("liquid balance", esc(art) + " art")
+            );
+
+            let total = 0n, delRows = "";
+            if (delegations && delegations.delegation_responses) {
+              for (const d of delegations.delegation_responses) {
+                const amt = BigInt(d.balance?.amount || "0");
+                total += amt;
+                delRows += row(short(d.delegation?.validator_address || "validator"), esc(amt.toString()) + " art");
+              }
+            }
+            html += card(
+              "Staking",
+              row("total staked", esc(total.toString()) + " art") +
+                (delRows || '<p class="text-sm text-slate-500">No delegations.</p>')
+            );
+
+            let rewTotal = 0n, rewRows = "";
+            if (rewards && rewards.rewards) {
+              for (const r of rewards.rewards) {
+                const amt = (r.reward || []).find((c) => c.denom === "art")?.amount || "0";
+                rewTotal += BigInt(amt.split(".")[0] || "0");
+                rewRows += row(short(r.validator_address || "validator"), esc(amt) + " art");
+              }
+            }
+            html += card(
+              "Rewards",
+              row("total (truncated)", esc(rewTotal.toString()) + " art") +
+                (rewRows || '<p class="text-sm text-slate-500">No rewards.</p>')
+            );
+
+            let txRows = "";
+            if (txs.length > 0) {
+              for (const t of txs)
+                txRows += row("height " + t.height, esc(t.txhash.slice(0, 20)) + "&hellip; code " + t.code);
+            } else {
+              txRows = '<p class="text-sm text-slate-500">No indexed transactions found.</p>';
+            }
+            html += card("Recent transactions (max 5)", txRows);
+
+            out.innerHTML = html;
+            localStorage.setItem("arta_watch_addr", addr);
+          } catch (e) {
+            out.innerHTML =
+              '<p class="rounded border border-red-900 bg-red-950 p-3 text-sm text-red-300">Query failed: ' +
+              esc(e.message) + "</p>";
+          }
+        }
+
+        document.getElementById("f").addEventListener("submit", (e) => {
+          e.preventDefault();
+          load(document.getElementById("addr").value.trim());
+        });
+        document.getElementById("forget").addEventListener("click", () => {
+          localStorage.removeItem("arta_watch_addr");
+          document.getElementById("addr").value = "";
+          out.innerHTML = "";
+        });
+
+        const saved = localStorage.getItem("arta_watch_addr");
+        if (saved) {
+          document.getElementById("addr").value = saved;
+          load(saved);
+        }
+      </script>
+    </main>
+  </body>
+</html>
