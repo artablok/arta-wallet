@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { decodeBech32, encodeBech32 } from "../web/vendor/bech32.js";
 import { pubkeyToAddressBytes, ripemd160, sha256 } from "../web/vendor/hashes.js";
-import { _internals, getPublicKey, signDigest, verifyDigest } from "../web/vendor/secp256k1.js";
+import { getPublicKey, signDigest, verifyDigest } from "../web/vendor/secp256k1.js";
 import { encodeAuthInfo, encodeMsgSend, encodeSignDoc, encodeTxBody } from "../web/vendor/cosmos-tx.js";
 
 function hex(bytes: Uint8Array) {
