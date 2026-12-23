@@ -8,108 +8,151 @@
   </head>
   <body class="bg-slate-950 text-slate-100">
     <main class="mx-auto max-w-3xl px-6 py-12">
-      <nav class="flex gap-4 text-sm text-slate-400">
-        <a href="index.html" class="hover:text-slate-200">&larr; Arta Quantum</a>
-        <a href="explorer.html" class="hover:text-slate-200">Explorer</a>
+      <nav class="flex items-center justify-between text-sm text-slate-400">
+        <div class="flex gap-4">
+          <a href="index.html" class="hover:text-slate-200">&larr; Arta Quantum</a>
+          <a href="explorer.html" class="hover:text-slate-200">Explorer</a>
+        </div>
+        <button id="lang" class="rounded border border-slate-700 px-3 py-1 hover:border-slate-500">RU</button>
       </nav>
-      <h1 class="mt-2 text-3xl font-bold">Web wallet</h1>
-      <p class="mt-2 text-sm text-slate-400">
-        Chain <code class="rounded bg-slate-800 px-1">arta-quantum-1</code> · denom
-        <code class="rounded bg-slate-800 px-1">art</code> (6 decimals, ART) · gas
-        <code class="rounded bg-slate-800 px-1">0.057art</code>. Keys are created and
-        stored locally (localStorage) — the private key never leaves this browser.
-        All cryptography runs here: BIP39, BIP32, secp256k1, SIGN_MODE_DIRECT.
+      <h1 class="mt-2 text-3xl font-bold">Arta Quantum</h1>
+      <p class="mt-1 text-sm text-slate-400" data-i18n="tagline">
+        Chain arta-quantum-1 · coin ART (6 decimals) · your key never leaves this browser
       </p>
 
       <!-- unlock -->
       <section id="unlock" class="mt-8 rounded-xl border border-slate-800 bg-slate-900 p-5">
-        <h2 class="mb-3 font-semibold">Unlock</h2>
-        <div class="space-y-3">
-          <div>
-            <button id="generate" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
-              Create new wallet (24 words)
-            </button>
-          </div>
-          <div id="new-mnemonic" class="hidden">
-            <p class="mb-1 text-xs text-amber-400">
-              Write these 24 words down and store them safely. Anyone with them controls the wallet.
-            </p>
-            <textarea id="new-mnemonic-text" readonly rows="3" class="w-full rounded bg-slate-800 p-2 font-mono text-sm"></textarea>
-          </div>
-          <form id="restore-form" class="flex flex-col gap-2">
-            <textarea
-              id="mnemonic"
-              rows="2"
-              placeholder="or restore: 24 BIP39 words separated by spaces"
-              class="w-full rounded bg-slate-800 p-2 font-mono text-sm outline-none ring-indigo-600 focus:ring"
-            ></textarea>
-            <div class="flex gap-2">
-              <button class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
-                Restore from words
-              </button>
-              <button
-                type="button"
-                id="forget"
-                class="rounded border border-slate-700 px-4 py-2 text-sm hover:border-slate-500"
-              >
-                Forget key (this browser)
-              </button>
-            </div>
-          </form>
-          <p id="unlock-error" class="hidden rounded border border-red-900 bg-red-950 p-2 text-sm text-red-300"></p>
+        <h2 class="mb-3 font-semibold" data-i18n="newWallet">New wallet</h2>
+        <button id="generate" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
+          <span data-i18n="create">Create wallet (24 words)</span>
+        </button>
+
+        <div id="new-mnemonic" class="mt-4 hidden">
+          <p class="mb-2 text-lg font-semibold text-amber-400" data-i18n="writeWords">
+            Write these words on paper — they are your ONLY password
+          </p>
+          <textarea
+            id="new-mnemonic-text"
+            readonly
+            rows="4"
+            class="w-full rounded bg-slate-800 p-4 font-mono text-xl leading-relaxed"
+          ></textarea>
+          <label class="mt-3 flex items-center gap-2 text-sm">
+            <input type="checkbox" id="wrote-down" class="h-4 w-4 accent-indigo-600" />
+            <span data-i18n="wroteDown">I wrote them down</span>
+          </label>
+          <button
+            id="continue-new"
+            disabled
+            class="mt-3 rounded bg-indigo-600 px-4 py-2 text-sm font-medium opacity-40"
+          >
+            <span data-i18n="continueBtn">Continue</span>
+          </button>
         </div>
+
+        <h2 class="mb-3 mt-8 font-semibold" data-i18n="restore">Restore</h2>
+        <form id="restore-form" class="flex flex-col gap-2">
+          <textarea
+            id="mnemonic"
+            rows="2"
+            placeholder="24 words — or a base64 private key"
+            class="w-full rounded bg-slate-800 p-2 font-mono text-sm outline-none ring-indigo-600 focus:ring"
+          ></textarea>
+          <button class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
+            <span data-i18n="restoreBtn">Unlock</span>
+          </button>
+        </form>
+        <p id="unlock-error" class="mt-2 hidden rounded border border-red-900 bg-red-950 p-2 text-sm text-red-300"></p>
       </section>
 
       <!-- wallet -->
       <section id="wallet" class="hidden space-y-6">
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-          <div class="flex items-center justify-between">
-            <h2 class="font-semibold">Account</h2>
-            <button id="refresh" class="rounded border border-slate-700 px-3 py-1 text-xs hover:border-slate-500">
-              Refresh
-            </button>
-          </div>
-          <p class="mt-2 break-all font-mono text-sm" id="address"></p>
-          <div class="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-6 text-center">
+          <p class="text-sm text-slate-400" data-i18n="yourArt">Your ART</p>
+          <p class="mt-1 text-5xl font-bold" id="total-art">&mdash;</p>
+          <p class="mt-3 break-all font-mono text-xs text-slate-500" id="address"></p>
+          <div class="mt-4 grid gap-2 text-sm sm:grid-cols-3">
             <div class="rounded bg-slate-800 p-3">
-              <p class="text-xs text-slate-500">Liquid</p>
-              <p class="text-lg font-semibold" id="bal-liquid">&mdash;</p>
+              <p class="text-xs text-slate-500" data-i18n="available">Available</p>
+              <p class="text-lg font-semibold" id="bal-available">&mdash;</p>
             </div>
             <div class="rounded bg-slate-800 p-3">
-              <p class="text-xs text-slate-500">Staked</p>
+              <p class="text-xs text-slate-500" data-i18n="earning">Earning</p>
               <p class="text-lg font-semibold" id="bal-staked">&mdash;</p>
             </div>
             <div class="rounded bg-slate-800 p-3">
-              <p class="text-xs text-slate-500">Rewards</p>
+              <p class="text-xs text-slate-500" data-i18n="earned">Earned</p>
               <p class="text-lg font-semibold" id="bal-rewards">&mdash;</p>
             </div>
           </div>
-        </div>
-
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-          <h2 class="mb-3 font-semibold">Send ART</h2>
-          <form id="send-form" class="flex flex-col gap-2 sm:flex-row">
-            <input id="send-to" placeholder="arta1&hellip; recipient" class="flex-1 rounded bg-slate-800 px-3 py-2 font-mono text-sm outline-none ring-indigo-600 focus:ring" />
-            <input id="send-amount" placeholder="amount (ART)" class="w-36 rounded bg-slate-800 px-3 py-2 font-mono text-sm outline-none ring-indigo-600 focus:ring" />
-            <button class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">Send</button>
-          </form>
-        </div>
-
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-          <h2 class="mb-3 font-semibold">Staking</h2>
-          <div id="validators" class="space-y-2 text-sm"></div>
-        </div>
-
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-          <h2 class="mb-3 font-semibold">Faucet</h2>
-          <p class="mb-2 text-xs text-slate-500">One request sends 10 ART to this wallet.</p>
-          <button id="faucet" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
-            Request 10 ART from faucet
+          <div class="mt-4 flex flex-wrap justify-center gap-3">
+            <button id="faucet" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
+              <span data-i18n="getFree">Get free coins</span>
+            </button>
+            <button id="earn-open" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
+              <span data-i18n="earn">Earn</span>
+            </button>
+            <button id="collect" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
+              <span data-i18n="collect">Collect earnings</span>
+            </button>
+            <button id="send-open" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
+              <span data-i18n="send">Send to friend</span>
+            </button>
+          </div>
+          <button id="show-key" class="mt-3 text-xs text-slate-500 underline hover:text-slate-300">
+            <span data-i18n="showKey">Show my key</span>
           </button>
+          <p id="key-box" class="mt-2 hidden break-all rounded bg-slate-800 p-2 font-mono text-xs text-slate-400"></p>
+          <button
+            id="forget"
+            class="mt-2 block w-full text-xs text-slate-600 underline hover:text-slate-400"
+            data-i18n="forget"
+          >
+            Forget key on this device
+          </button>
+        </div>
+
+        <!-- earn form -->
+        <div id="earn-form" class="hidden rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <h2 class="mb-3 font-semibold" data-i18n="earnTitle">Stake to earn</h2>
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <select id="earn-validator" class="flex-1 rounded bg-slate-800 px-3 py-2 text-sm"></select>
+            <input id="earn-amount" placeholder="ART" class="w-32 rounded bg-slate-800 px-3 py-2 font-mono text-sm" />
+            <button id="earn-go" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
+              <span data-i18n="earnGo">Stake</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- send form -->
+        <div id="send-form-box" class="hidden rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <h2 class="mb-3 font-semibold" data-i18n="sendTitle">Send ART</h2>
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <input id="send-to" placeholder="arta1&hellip;" class="flex-1 rounded bg-slate-800 px-3 py-2 font-mono text-sm" />
+            <input id="send-amount" placeholder="ART" class="w-32 rounded bg-slate-800 px-3 py-2 font-mono text-sm" />
+            <button id="send-go" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
+              <span data-i18n="sendGo">Send</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- invite -->
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <h2 class="mb-3 font-semibold" data-i18n="invite">Invite friends</h2>
+          <div class="flex gap-2">
+            <input id="ref-link" readonly class="flex-1 rounded bg-slate-800 px-3 py-2 font-mono text-xs" />
+            <button id="ref-copy" class="rounded border border-slate-600 px-4 py-2 text-sm hover:border-slate-400">
+              <span data-i18n="copy">Copy</span>
+            </button>
+          </div>
+          <p class="mt-2 text-sm text-slate-400" id="ref-stats">&mdash;</p>
+          <p class="mt-1 text-xs text-slate-500" data-i18n="refNote">
+            You earn 2 ART for every friend who claims the faucet with your link.
+          </p>
         </div>
       </section>
 
-      <p id="status" class="mt-6 hidden rounded border border-slate-700 bg-slate-900 p-3 text-sm"></p>
+      <p id="status" class="mt-6 hidden rounded border p-3 text-sm"></p>
 
       <script type="module">
         import { generateMnemonic, validateMnemonic, mnemonicToSeed } from "./vendor/bip39.js";
@@ -133,6 +176,89 @@
         const GAS_PRICE = 0.057;
         const PATH = [44 | 0x80000000, 118 | 0x80000000, 0 | 0x80000000, 0, 0];
         const KEY_STORAGE = "arta_wallet_key_b64";
+        const REF_STORAGE = "arta_ref";
+
+        // ---------------------------------------------------------------- i18n
+        const I18N = {
+          en: {
+            tagline: "Chain arta-quantum-1 · coin ART (6 decimals) · your key never leaves this browser",
+            newWallet: "New wallet",
+            create: "Create wallet (24 words)",
+            writeWords: "Write these words on paper — they are your ONLY password",
+            wroteDown: "I wrote them down",
+            continueBtn: "Continue",
+            restore: "Restore",
+            restoreBtn: "Unlock",
+            yourArt: "Your ART",
+            available: "Available",
+            earning: "Earning",
+            earned: "Earned",
+            getFree: "Get free coins",
+            earn: "Earn",
+            collect: "Collect earnings",
+            send: "Send to friend",
+            showKey: "Show my key",
+            forget: "Forget key on this device",
+            earnTitle: "Stake to earn",
+            earnGo: "Stake",
+            sendTitle: "Send ART",
+            sendGo: "Send",
+            invite: "Invite friends",
+            copy: "Copy",
+            refNote: "You earn 2 ART for every friend who claims the faucet with your link.",
+            invited: (n) => `Invited: ${n} · earned ${2 * n} ART`,
+            copied: "Copied!",
+            badRef: "Ignored invalid ?ref address.",
+            keyWarning: "Anyone with this key controls the wallet. Do not share it.",
+          },
+          ru: {
+            tagline: "Сеть arta-quantum-1 · монета ART (6 знаков) · ключ не покидает этот браузер",
+            newWallet: "Новый кошелёк",
+            create: "Создать кошелёк (24 слова)",
+            writeWords: "Запишите эти слова на бумаге — они ваш ЕДИНСТВЕННЫЙ пароль",
+            wroteDown: "Я записал их",
+            continueBtn: "Продолжить",
+            restore: "Восстановление",
+            restoreBtn: "Разблокировать",
+            yourArt: "Ваши ART",
+            available: "Доступно",
+            earning: "Зарабатывает",
+            earned: "Заработано",
+            getFree: "Получить монеты",
+            earn: "Зарабатывать",
+            collect: "Собрать доход",
+            send: "Отправить другу",
+            showKey: "Показать мой ключ",
+            forget: "Забыть ключ на этом устройстве",
+            earnTitle: "Стейкинг — заработок",
+            earnGo: "Застейкать",
+            sendTitle: "Отправить ART",
+            sendGo: "Отправить",
+            invite: "Пригласить друзей",
+            copy: "Копировать",
+            refNote: "Вы получаете 2 ART за каждого друга, который получит монеты по вашей ссылке.",
+            invited: (n) => `Приглашено: ${n} · заработано ${2 * n} ART`,
+            copied: "Скопировано!",
+            badRef: "Некорректный ?ref адрес проигнорирован.",
+            keyWarning: "Кто угодно с этим ключом управляет кошельком. Не передавайте его.",
+          },
+        };
+        let lang = localStorage.getItem("arta_lang") || "en";
+        function t(key) {
+          return I18N[lang][key];
+        }
+        function applyLang() {
+          document.querySelectorAll("[data-i18n]").forEach((el) => {
+            el.textContent = t(el.getAttribute("data-i18n"));
+          });
+          document.getElementById("lang").textContent = lang === "en" ? "RU" : "EN";
+          updateRefStats(lastRefCount);
+        }
+        document.getElementById("lang").addEventListener("click", () => {
+          lang = lang === "en" ? "ru" : "en";
+          localStorage.setItem("arta_lang", lang);
+          applyLang();
+        });
 
         const $ = (id) => document.getElementById(id);
         const status = (msg, ok = true) => {
@@ -144,7 +270,26 @@
           el.textContent = msg;
         };
 
-        let account = null; // { priv, pub, address }
+        let account = null;
+        let validators = [];
+        let lastRefCount = 0;
+
+        // referral capture from URL
+        (function captureRef() {
+          try {
+            const ref = new URL(location.href).searchParams.get("ref");
+            if (ref) {
+              const d = decodeBech32(ref);
+              if (d.hrp === "arta" && d.bytes.length === 20) {
+                localStorage.setItem(REF_STORAGE, ref);
+              } else {
+                status(t("badRef"), false);
+              }
+            }
+          } catch {
+            /* ignore malformed ref */
+          }
+        })();
 
         function toB64(u8) {
           let s = "";
@@ -152,14 +297,14 @@
           return btoa(s);
         }
         function fromB64(s) {
-          const bin = atob(s);
+          const bin = atob(s.trim());
           const out = new Uint8Array(bin.length);
           for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
           return out;
         }
         function artToBase(v) {
           const [whole, frac = ""] = String(v).split(".");
-          return String(BigInt(whole) * 1_000_000n + BigInt((frac + "000000").slice(0, 6) || "0"));
+          return String(BigInt(whole || "0") * 1_000_000n + BigInt((frac + "000000").slice(0, 6) || "0"));
         }
 
         async function jget(path) {
@@ -180,23 +325,20 @@
           return json;
         }
 
-        function deriveAccount(seed) {
-          return derivePath(seed, PATH).then((node) => {
-            const pub = getPublicKey(node.privateKey, true);
-            const address = encodeBech32("arta", pubkeyToAddressBytes(pub));
-            return { priv: node.privateKey, pub, address };
-          });
-        }
-
         async function unlockWithMnemonic(mnemonic) {
           const normalized = await validateMnemonic(mnemonic);
           const seed = await mnemonicToSeed(normalized);
-          account = await deriveAccount(seed);
+          const node = await derivePath(seed, PATH);
+          setAccount(node.privateKey);
           localStorage.setItem(KEY_STORAGE, toB64(account.priv));
-          showWallet();
         }
 
         function unlockWithKey(priv) {
+          if (priv.length !== 32) throw new Error("key must be 32 bytes");
+          setAccount(priv);
+        }
+
+        function setAccount(priv) {
           const pub = getPublicKey(priv, true);
           account = { priv, pub, address: encodeBech32("arta", pubkeyToAddressBytes(pub)) };
           showWallet();
@@ -206,10 +348,17 @@
           $("unlock").classList.add("hidden");
           $("wallet").classList.remove("hidden");
           $("address").textContent = account.address;
+          const refLink = location.origin + location.pathname + "?ref=" + account.address;
+          $("ref-link").value = refLink;
           refresh();
+          loadRefStats();
         }
 
         // ------------------------------------------------ balances
+        function fmt(artBase) {
+          return (Number(artBase) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 6 });
+        }
+
         async function refresh() {
           if (!account) return;
           try {
@@ -219,9 +368,7 @@
               jget("/cosmos/distribution/v1beta1/delegators/" + account.address + "/rewards").catch(() => null),
             ]);
             const art = (bal.balances || []).find((b) => b.denom === DENOM)?.amount || "0";
-            $("bal-liquid").textContent = (Number(art) / 1e6).toLocaleString("en-US") + " ART";
-
-            let staked = 0n;
+            let staked = 0n, rewards = 0n;
             const perVal = {};
             if (dels && dels.delegation_responses) {
               for (const d of dels.delegation_responses) {
@@ -230,7 +377,6 @@
                 perVal[d.delegation.validator_address] = { staked: amt, reward: 0n };
               }
             }
-            let rewards = 0n;
             if (rew && rew.rewards) {
               for (const r of rew.rewards) {
                 const amt = (r.reward || []).find((c) => c.denom === DENOM)?.amount || "0";
@@ -240,54 +386,29 @@
                 perVal[r.validator_address].reward = whole;
               }
             }
-            $("bal-staked").textContent = (Number(staked) / 1e6).toLocaleString("en-US") + " ART";
-            $("bal-rewards").textContent = (Number(rewards) / 1e6).toLocaleString("en-US") + " ART";
-            renderValidators(perVal);
+            $("bal-available").textContent = fmt(art) + " ART";
+            $("bal-staked").textContent = fmt(staked.toString()) + " ART";
+            $("bal-rewards").textContent = fmt(rewards.toString()) + " ART";
+            $("total-art").textContent = fmt((BigInt(art) + staked + rewards).toString());
+            await loadValidators(perVal);
           } catch (e) {
             status("Balance load failed: " + e.message, false);
           }
         }
 
-        async function renderValidators(perVal) {
+        async function loadValidators(perVal) {
           const v = await jget("/cosmos/staking/v1beta1/validators?pagination.limit=100").catch(() => null);
-          const box = $("validators");
-          box.innerHTML = "";
-          if (!v || !v.validators || v.validators.length === 0) {
-            box.innerHTML = '<p class="text-sm text-slate-500">No validators found.</p>';
-            return;
+          validators = v?.validators || [];
+          const sel = $("earn-validator");
+          sel.innerHTML = "";
+          for (const val of validators) {
+            const opt = document.createElement("option");
+            opt.value = val.operator_address;
+            const tokens = (Number(val.tokens || "0") / 1e6).toLocaleString("en-US");
+            opt.textContent = (val.description?.moniker || val.operator_address) + " · " + tokens + " ART staked";
+            sel.appendChild(opt);
           }
-          for (const val of v.validators) {
-            const addr = val.operator_address;
-            const moniker = val.description?.moniker || addr;
-            const info = perVal[addr] || { staked: 0n, reward: 0n };
-            const row = document.createElement("div");
-            row.className = "rounded bg-slate-800 p-3";
-            row.innerHTML =
-              '<div class="flex flex-wrap items-center justify-between gap-2">' +
-              '<div><p class="font-medium">' + esc(moniker) + "</p>" +
-              '<p class="text-xs text-slate-500">staked ' + (Number(info.staked) / 1e6) +
-              " ART &middot; reward " + (Number(info.reward) / 1e6) + " ART</p></div>" +
-              '<div class="flex gap-2">' +
-              '<button data-act="delegate" class="rounded border border-slate-600 px-3 py-1 text-xs hover:border-slate-400">Delegate</button>' +
-              (info.reward > 0n
-                ? '<button data-act="rewards" class="rounded border border-slate-600 px-3 py-1 text-xs hover:border-slate-400">Claim rewards</button>'
-                : "") +
-              "</div></div>";
-            row.querySelector('[data-act="delegate"]').addEventListener("click", () => {
-              const amount = prompt("Amount to delegate to " + moniker + " (ART):", "1");
-              if (amount) delegate(addr, artToBase(amount)).catch((e) => status(e.message, false));
-            });
-            const claimBtn = row.querySelector('[data-act="rewards"]');
-            if (claimBtn)
-              claimBtn.addEventListener("click", () =>
-                claimRewards(addr).catch((e) => status(e.message, false)),
-              );
-            box.appendChild(row);
-          }
-        }
-
-        function esc(s) {
-          return String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+          void perVal;
         }
 
         // ------------------------------------------------ signing core
@@ -307,8 +428,7 @@
             gasLimit,
           });
           const signDoc = encodeSignDoc({ bodyBytes, authInfoBytes, chainId: CHAIN_ID, accountNumber });
-          const digest = sha256(signDoc);
-          const signature = signDigest(account.priv, digest);
+          const signature = signDigest(account.priv, sha256(signDoc));
           const txBytes = encodeTxRaw({ bodyBytes, authInfoBytes, signatures: [signature] });
 
           const res = await jpost("/cosmos/tx/v1beta1/txs", {
@@ -335,7 +455,7 @@
         }
 
         async function transfer(to, amountBase) {
-          decodeBech32(to); // throws on invalid
+          decodeBech32(to);
           await signAndBroadcast(
             [
               {
@@ -371,20 +491,39 @@
           );
         }
 
-        async function claimRewards(validator) {
-          await signAndBroadcast(
-            [
-              {
-                typeUrl: "/cosmos.distribution.v1beta1.MsgWithdrawDelegatorReward",
-                value: encodeMsgWithdrawDelegatorReward({
-                  delegatorAddress: account.address,
-                  validatorAddress: validator,
-                }),
-              },
-            ],
-            "",
-            200000,
-          );
+        async function collectAll() {
+          const rew = await jget("/cosmos/distribution/v1beta1/delegators/" + account.address + "/rewards");
+          const msgs = [];
+          for (const r of rew.rewards || []) {
+            const amt = (r.reward || []).find((c) => c.denom === DENOM)?.amount || "0";
+            if (BigInt(amt.split(".")[0] || "0") === 0n && !amt.includes(".")) continue;
+            if (BigInt(amt.split(".")[0] || "0") === 0n) continue;
+            msgs.push({
+              typeUrl: "/cosmos/distribution.v1beta1.MsgWithdrawDelegatorReward",
+              value: encodeMsgWithdrawDelegatorReward({
+                delegatorAddress: account.address,
+                validatorAddress: r.validator_address,
+              }),
+            });
+          }
+          if (msgs.length === 0) throw new Error("no rewards to collect");
+          await signAndBroadcast(msgs, "", 200000 + 150000 * (msgs.length - 1));
+        }
+
+        // ------------------------------------------------ referral stats
+        async function loadRefStats() {
+          try {
+            const r = await fetch("https://api.artaquantum.com/faucet/refs?address=" + account.address);
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            const data = await r.json();
+            lastRefCount = Number(data.count ?? data.invited ?? 0);
+            updateRefStats(lastRefCount);
+          } catch {
+            updateRefStats(0);
+          }
+        }
+        function updateRefStats(n) {
+          $("ref-stats").textContent = t("invited")(n);
         }
 
         // ------------------------------------------------ UI wiring
@@ -393,8 +532,22 @@
             const m = await generateMnemonic();
             $("new-mnemonic").classList.remove("hidden");
             $("new-mnemonic-text").value = m;
-            await unlockWithMnemonic(m);
-            status("Wallet created. Back up the 24 words now — they are the only way to recover funds.");
+            $("wrote-down").checked = false;
+            $("continue-new").disabled = true;
+            $("continue-new").classList.add("opacity-40");
+          } catch (e) {
+            status(e.message, false);
+          }
+        });
+
+        $("wrote-down").addEventListener("change", (e) => {
+          $("continue-new").disabled = !e.target.checked;
+          $("continue-new").classList.toggle("opacity-40", !e.target.checked);
+        });
+
+        $("continue-new").addEventListener("click", async () => {
+          try {
+            await unlockWithMnemonic($("new-mnemonic-text").value);
           } catch (e) {
             status(e.message, false);
           }
@@ -402,11 +555,30 @@
 
         $("restore-form").addEventListener("submit", (e) => {
           e.preventDefault();
-          unlockWithMnemonic($("mnemonic").value).catch((err) => {
-            const el = $("unlock-error");
-            el.classList.remove("hidden");
-            el.textContent = err.message;
-          });
+          const raw = $("mnemonic").value.trim();
+          const errEl = $("unlock-error");
+          errEl.classList.add("hidden");
+          (async () => {
+            try {
+              if (raw.includes(" ") || raw.includes("\n")) {
+                await unlockWithMnemonic(raw);
+              } else {
+                unlockWithKey(fromB64(raw));
+                localStorage.setItem(KEY_STORAGE, toB64(account.priv));
+              }
+            } catch (err) {
+              errEl.classList.remove("hidden");
+              errEl.textContent = err.message;
+            }
+          })();
+        });
+
+        $("show-key").addEventListener("click", () => {
+          const box = $("key-box");
+          box.classList.toggle("hidden");
+          if (!box.classList.contains("hidden")) {
+            box.textContent = t("keyWarning") + "  " + toB64(account.priv);
+          }
         });
 
         $("forget").addEventListener("click", () => {
@@ -414,35 +586,61 @@
           account = null;
           $("wallet").classList.add("hidden");
           $("unlock").classList.remove("hidden");
-          status("Key removed from this browser.");
-        });
-
-        $("refresh").addEventListener("click", refresh);
-
-        $("send-form").addEventListener("submit", (e) => {
-          e.preventDefault();
-          const to = $("send-to").value.trim();
-          const amount = $("send-amount").value.trim();
-          transfer(to, artToBase(amount)).catch((err) => status(err.message, false));
         });
 
         $("faucet").addEventListener("click", async () => {
           try {
+            const ref = localStorage.getItem(REF_STORAGE) || null;
             const res = await fetch("https://api.artaquantum.com/faucet", {
               method: "POST",
               headers: { "content-type": "application/json" },
-              body: JSON.stringify({ address: account.address }),
+              body: JSON.stringify({ address: account.address, ref }),
             });
             const text = await res.text();
             if (!res.ok) throw new Error("HTTP " + res.status + ": " + text.slice(0, 200));
-            status("Faucet response: " + text);
+            status("Faucet: " + text);
             setTimeout(refresh, 5000);
           } catch (e) {
             status("Faucet failed: " + e.message, false);
           }
         });
 
-        // auto-unlock if a key exists in this browser
+        $("earn-open").addEventListener("click", () => {
+          $("earn-form").classList.toggle("hidden");
+          $("send-form-box").classList.add("hidden");
+        });
+        $("send-open").addEventListener("click", () => {
+          $("send-form-box").classList.toggle("hidden");
+          $("earn-form").classList.add("hidden");
+        });
+        $("earn-go").addEventListener("click", () => {
+          const val = $("earn-validator").value;
+          const amount = $("earn-amount").value.trim();
+          if (!val || !amount) return;
+          delegate(val, artToBase(amount)).catch((e) => status(e.message, false));
+        });
+        $("send-go").addEventListener("click", () => {
+          const to = $("send-to").value.trim();
+          const amount = $("send-amount").value.trim();
+          if (!to || !amount) return;
+          transfer(to, artToBase(amount)).catch((e) => status(e.message, false));
+        });
+        $("collect").addEventListener("click", () => {
+          collectAll().catch((e) => status(e.message, false));
+        });
+
+        $("ref-copy").addEventListener("click", async () => {
+          await navigator.clipboard.writeText($("ref-link").value);
+          const btn = $("ref-copy");
+          const original = btn.textContent;
+          btn.textContent = t("copied");
+          setTimeout(() => {
+            btn.textContent = original;
+            applyLang();
+          }, 1500);
+        });
+
+        applyLang();
         (function init() {
           const saved = localStorage.getItem(KEY_STORAGE);
           if (saved) {
