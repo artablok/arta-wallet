@@ -311,7 +311,10 @@
           const signature = signDigest(account.priv, digest);
           const txBytes = encodeTxRaw({ bodyBytes, authInfoBytes, signatures: [signature] });
 
-          const res = await jpost("/cosmos/tx/v1beta1/txs", { tx_bytes: toB64(txBytes) });
+          const res = await jpost("/cosmos/tx/v1beta1/txs", {
+            tx_bytes: toB64(txBytes),
+            mode: "sync",
+          });
           const hash = res?.tx_response?.txhash;
           if (!hash) throw new Error("broadcast failed: " + JSON.stringify(res).slice(0, 200));
           status("Broadcast ok, txhash: " + hash + " — confirming...");
