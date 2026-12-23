@@ -84,6 +84,13 @@ no real funds, no UI wallet, no mobile app.
 - Verified live pre-merge: height 10202, 3 bonded validators, uarta-only
   supply. CI PR #10 green.
 
+## Web coin rename (2026-12-23, PR #12)
+
+- web/index.html + web/explorer.html: coin art/ART (6 decimals), min gas
+  0.057art, default LCD https://api.artaquantum.com in both files.
+- Headings Arta Quantum, chain-id arta-quantum-1, arta1 prefix untouched.
+- CI PR #12 green (18s).
+
 ## Limitations
 
 - Devnet-only adapter; any future network needs a new `NetworkAdapter`
