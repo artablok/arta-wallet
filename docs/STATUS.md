@@ -138,6 +138,15 @@ no real funds, no UI wallet, no mobile app.
   (protobuf v2) rejects the bare JSON value "sync" for the BroadcastMode
   enum. Single occurrence in the codebase (grep-verified). CI green.
 
+## New landing (2026-12-23, PR #24)
+
+- web/index.html rewritten: warm light theme (cream/graphite/orange+teal,
+  Inter, paper texture), mobile-first; sections: hero with live LCD strip,
+  why-not-a-token, 3-step get-coins, staking with live APR, last-blocks
+  feed, Arta Ecosystem (5 CMC links + banner), quarterly roadmap, footer
+  with socials (X, Telegram x2, email, artablockchain.in). Full EN/RU.
+- CI PR #24 green (13s). Deploy: Netlify drag-and-drop of web/ as before.
+
 ## Limitations
 
 - Devnet-only adapter; any future network needs a new `NetworkAdapter`
