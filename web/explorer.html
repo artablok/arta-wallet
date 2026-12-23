@@ -9,19 +9,20 @@
   <body class="bg-slate-950 text-slate-100">
     <main class="mx-auto max-w-3xl px-6 py-12">
       <nav class="text-sm text-slate-400">
-        <a href="index.html" class="hover:text-slate-200">← Arta Quantum</a>
+        <a href="index.html" class="hover:text-slate-200">&larr; Arta Quantum</a>
       </nav>
       <h1 class="mt-2 text-3xl font-bold">Read-only explorer</h1>
       <p class="mt-2 text-sm text-slate-400">
-        Queries a node's REST API (LCD). No keys, no signing — the browser never
-        handles private material.
+        Chain <code class="rounded bg-slate-800 px-1">arta-quantum-1</code>. Queries the
+        public LCD (REST). Read-only: no keys, no signing — the browser never handles
+        private material.
       </p>
 
       <form id="f" class="mt-6 flex gap-2">
         <input
           id="addr"
           name="addr"
-          placeholder="arta1…"
+          placeholder="arta1&hellip;"
           autocomplete="off"
           spellcheck="false"
           class="flex-1 rounded bg-slate-900 px-3 py-2 font-mono text-sm outline-none ring-indigo-600 focus:ring"
@@ -35,15 +36,15 @@
         <input
           id="lcd"
           class="w-72 rounded bg-slate-900 px-2 py-1 font-mono text-xs outline-none ring-indigo-600 focus:ring"
-          value="http://127.0.0.1:1317"
+          value="http://188.137.234.131:1317"
         />
-        (node must enable <code>[api]</code>; stored locally)
+        (stored locally)
       </p>
 
       <section id="out" class="mt-8 space-y-6"></section>
 
       <script>
-        // --- minimal bech32 address sanity (prefix + length) ---
+        // minimal arta1 address sanity (prefix + plausible length/charset)
         function plausibleArta(addr) {
           return /^arta1[023456789acdefghjklmnpqrstuvwxyz]{38,58}$/.test(addr);
         }
@@ -53,20 +54,49 @@
         lcd.addEventListener("change", () => localStorage.setItem("arta_lcd", lcd.value));
 
         const out = document.getElementById("out");
-        const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+        const esc = (s) =>
+          String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 
         async function jget(path) {
           const r = await fetch(lcd.value.replace(/\/$/, "") + path);
-          if (!r.ok) throw new Error(path + " → HTTP " + r.status);
+          if (!r.ok) {
+            const body = await r.text().catch(() => "");
+            throw new Error(path + " -> HTTP " + r.status + (body ? ": " + body.slice(0, 120) : ""));
+          }
           return r.json();
         }
 
         function row(k, v) {
           return (
             '<div class="flex justify-between gap-4 border-b border-slate-800 py-2 text-sm">' +
-            '<span class="text-slate-400">' + esc(k) + "</span>" +
-            '<span class="break-all font-mono text-right">' + esc(v) + "</span></div>"
+            '<span class="shrink-0 text-slate-400">' + esc(k) + "</span>" +
+            '<span class="break-all text-right font-mono">' + esc(v) + "</span></div>"
           );
+        }
+
+        function card(title, inner) {
+          return (
+            '<div class="rounded-xl border border-slate-800 bg-slate-900 p-5">' +
+            '<h2 class="mb-2 font-semibold">' + esc(title) + "</h2>" + inner + "</div>"
+          );
+        }
+
+        async function recentTxs(addr) {
+          const enc = encodeURIComponent(addr);
+          const q1 =
+            "/cosmos/tx/v1beta1/txs?events=message.sender='" + enc +
+            "'&order_by=2&pagination.limit=5";
+          try {
+            const d = await jget(q1);
+            if (d.tx_responses && d.tx_responses.length > 0) return d.tx_responses;
+          } catch (_) {
+            /* fall through to recipient fallback */
+          }
+          const q2 =
+            "/cosmos/tx/v1beta1/txs?events=transfer.recipient='" + enc +
+            "'&order_by=2&pagination.limit=5";
+          const d = await jget(q2);
+          return d.tx_responses || [];
         }
 
         async function lookup(addr) {
@@ -77,46 +107,76 @@
             return;
           }
           try {
-            const bal = await jget("/cosmos/bank/v1beta1/balances/" + addr);
-            const acc = await jget("/cosmos/auth/v1beta1/accounts/" + addr);
-            const txs = await jget(
-              "/cosmos/tx/v1beta1/txs?events=message.sender='" +
-                encodeURIComponent(addr) +
-                "'&order_by=2&pagination.limit=5"
-            ).catch(() => null);
+            const [bal, acc, delegations, rewards, txs] = await Promise.all([
+              jget("/cosmos/bank/v1beta1/balances/" + addr),
+              jget("/cosmos/auth/v1beta1/accounts/" + addr).catch(() => null),
+              jget("/cosmos/staking/v1beta1/delegations/" + addr).catch(() => null),
+              jget("/cosmos/distribution/v1beta1/delegators/" + addr + "/rewards").catch(() => null),
+              recentTxs(addr),
+            ]);
 
-            const uarta =
-              (bal.balances || []).find((b) => b.denom === "uarta")?.amount || "0";
-            const base = acc.account;
-            const seq =
-              base?.sequence ??
-              base?.base_account?.sequence ??
-              base?.value?.sequence ??
-              "0";
+            const uarta = (bal.balances || []).find((b) => b.denom === "uarta")?.amount || "0";
+            const base = acc && acc.account;
+            const seq = base?.sequence ?? base?.base_account?.sequence ?? "0";
 
-            let html = '<div class="rounded-xl border border-slate-800 bg-slate-900 p-5">';
-            html += '<h2 class="mb-2 font-semibold">Account</h2>';
-            html += row("address", addr);
-            html += row("balance", uarta + " uarta");
-            html += row("sequence", String(seq));
-            html += "</div>";
+            let html = card("Account", row("address", addr) + row("liquid balance", uarta + " uarta") + row("sequence", String(seq)));
 
-            html += '<div class="rounded-xl border border-slate-800 bg-slate-900 p-5">';
-            html += '<h2 class="mb-2 font-semibold">Recent transactions (max 5)</h2>';
-            if (txs && txs.tx_responses && txs.tx_responses.length > 0) {
-              for (const t of txs.tx_responses) {
-                html += row("height " + t.height, t.txhash.slice(0, 16) + "… code " + t.code);
+            let staked = "0 uarta";
+            let delRows = "";
+            if (delegations && delegations.delegation_responses) {
+              let total = 0n;
+              for (const d of delegations.delegation_responses) {
+                const amt = BigInt(d.balance?.amount || "0");
+                total += amt;
+                delRows += row(
+                  (d.delegation?.validator_address || "validator").slice(0, 24) + "&hellip;",
+                  amt.toString() + " uarta"
+                );
+              }
+              staked = total.toString() + " uarta";
+            }
+            html += card(
+              "Staking",
+              row("total staked", staked) + (delRows || '<p class="text-sm text-slate-500">No delegations.</p>')
+            );
+
+            let rewRows = "";
+            let rewTotal = 0n;
+            if (rewards && rewards.rewards) {
+              for (const r of rewards.rewards) {
+                const amt = (r.reward || []).find((c) => c.denom === "uarta")?.amount || "0";
+                const whole = amt.split(".")[0] || "0";
+                rewTotal += BigInt(whole);
+                rewRows += row(
+                  (r.validator_address || "validator").slice(0, 24) + "&hellip;",
+                  amt + " uarta"
+                );
+              }
+            }
+            html += card(
+              "Rewards",
+              row("total (truncated)", rewTotal.toString() + " uarta") +
+                (rewRows || '<p class="text-sm text-slate-500">No rewards.</p>')
+            );
+
+            let txRows = "";
+            if (txs.length > 0) {
+              for (const t of txs) {
+                txRows += row(
+                  "height " + t.height,
+                  t.txhash.slice(0, 20) + "&hellip; code " + t.code
+                );
               }
             } else {
-              html += '<p class="text-sm text-slate-500">No indexed transactions found.</p>';
+              txRows = '<p class="text-sm text-slate-500">No indexed transactions found.</p>';
             }
-            html += "</div>";
+            html += card("Recent transactions (max 5)", txRows);
+
             out.innerHTML = html;
           } catch (e) {
             out.innerHTML =
               '<p class="rounded border border-red-900 bg-red-950 p-3 text-sm text-red-300">Query failed: ' +
-              esc(e.message) +
-              "</p>";
+              esc(e.message) + "</p>";
           }
         }
 
