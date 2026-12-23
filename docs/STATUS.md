@@ -116,6 +116,12 @@ no real funds, no UI wallet, no mobile app.
   does not exist on this chain).
 - 68/68 unit tests; CI PR #16 green (16s).
 
+## Broadcast fix (2026-12-23, PR #18)
+
+- wallet.html: POST /cosmos/tx/v1beta1/txs now sends mode "sync" — the
+  node rejects a bare {tx_bytes} body ("unsupported return type
+  unspecified"). CI PR #18 green.
+
 ## Limitations
 
 - Devnet-only adapter; any future network needs a new `NetworkAdapter`
