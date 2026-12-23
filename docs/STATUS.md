@@ -122,6 +122,16 @@ no real funds, no UI wallet, no mobile app.
   node rejects a bare {tx_bytes} body ("unsupported return type
   unspecified"). CI PR #18 green.
 
+## Wallet UX + referral (2026-12-23, PR #20)
+
+- wallet.html: simple UX — big Your ART total, Available/Earning/Earned,
+  four actions (faucet, one-form delegate, collect earnings, send);
+  creation shows 24 words large with paper warning + mandatory
+  "I wrote them down"; restore accepts 24 words or base64 key;
+  "Show my key" added; referral program (?ref capture, faucet ref field,
+  invite link + Copy, /faucet/refs counter); EN/RU toggle.
+- Broadcast keeps mode "sync"; crypto/vendor untouched. CI green.
+
 ## Limitations
 
 - Devnet-only adapter; any future network needs a new `NetworkAdapter`
