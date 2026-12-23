@@ -433,7 +433,7 @@
 
           const res = await jpost("/cosmos/tx/v1beta1/txs", {
             tx_bytes: toB64(txBytes),
-            mode: "sync",
+            mode: "BROADCAST_MODE_SYNC",
           });
           const hash = res?.tx_response?.txhash;
           if (!hash) throw new Error("broadcast failed: " + JSON.stringify(res).slice(0, 200));
