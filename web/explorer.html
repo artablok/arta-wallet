@@ -36,7 +36,7 @@
         <input
           id="lcd"
           class="w-72 rounded bg-slate-900 px-2 py-1 font-mono text-xs outline-none ring-indigo-600 focus:ring"
-          value="http://188.137.234.131:1317"
+          value="https://api.artaquantum.com"
         />
         (stored locally)
       </p>
@@ -115,13 +115,13 @@
               recentTxs(addr),
             ]);
 
-            const uarta = (bal.balances || []).find((b) => b.denom === "uarta")?.amount || "0";
+            const art = (bal.balances || []).find((b) => b.denom === "art")?.amount || "0";
             const base = acc && acc.account;
             const seq = base?.sequence ?? base?.base_account?.sequence ?? "0";
 
-            let html = card("Account", row("address", addr) + row("liquid balance", uarta + " uarta") + row("sequence", String(seq)));
+            let html = card("Account", row("address", addr) + row("liquid balance", art + " art") + row("sequence", String(seq)));
 
-            let staked = "0 uarta";
+            let staked = "0 art";
             let delRows = "";
             if (delegations && delegations.delegation_responses) {
               let total = 0n;
@@ -130,10 +130,10 @@
                 total += amt;
                 delRows += row(
                   (d.delegation?.validator_address || "validator").slice(0, 24) + "&hellip;",
-                  amt.toString() + " uarta"
+                  amt.toString() + " art"
                 );
               }
-              staked = total.toString() + " uarta";
+              staked = total.toString() + " art";
             }
             html += card(
               "Staking",
@@ -144,18 +144,18 @@
             let rewTotal = 0n;
             if (rewards && rewards.rewards) {
               for (const r of rewards.rewards) {
-                const amt = (r.reward || []).find((c) => c.denom === "uarta")?.amount || "0";
+                const amt = (r.reward || []).find((c) => c.denom === "art")?.amount || "0";
                 const whole = amt.split(".")[0] || "0";
                 rewTotal += BigInt(whole);
                 rewRows += row(
                   (r.validator_address || "validator").slice(0, 24) + "&hellip;",
-                  amt + " uarta"
+                  amt + " art"
                 );
               }
             }
             html += card(
               "Rewards",
-              row("total (truncated)", rewTotal.toString() + " uarta") +
+              row("total (truncated)", rewTotal.toString() + " art") +
                 (rewRows || '<p class="text-sm text-slate-500">No rewards.</p>')
             );
 
