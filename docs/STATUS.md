@@ -132,6 +132,12 @@ no real funds, no UI wallet, no mobile app.
   invite link + Copy, /faucet/refs counter); EN/RU toggle.
 - Broadcast keeps mode "sync"; crypto/vendor untouched. CI green.
 
+## Broadcast mode enum fix (2026-12-23, PR #22)
+
+- wallet.html: broadcast body uses "BROADCAST_MODE_SYNC" — SDK v0.55
+  (protobuf v2) rejects the bare JSON value "sync" for the BroadcastMode
+  enum. Single occurrence in the codebase (grep-verified). CI green.
+
 ## Limitations
 
 - Devnet-only adapter; any future network needs a new `NetworkAdapter`
