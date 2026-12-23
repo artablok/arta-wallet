@@ -99,6 +99,23 @@ no real funds, no UI wallet, no mobile app.
   or signing in the browser. Links added from index/explorer; supply card
   wrap fixed. CI PR #14 green.
 
+## Full web wallet (2026-12-23, PR #16)
+
+- wallet.html: full wallet — create/restore 24-word BIP39; private key
+  stays in the browser (localStorage) and is never sent anywhere.
+- Vendored crypto (no CDN): sha256, ripemd160 (hash.js MIT port,
+  oracle-verified), bech32, secp256k1 (RFC6979, low-S), BIP39 wordlist +
+  WebCrypto PBKDF2, BIP32 (WebCrypto HMAC-SHA512), cosmos-tx protobuf
+  encoder. 10 vendor tests incl. byte-exact SignDoc vs Go reference
+  (sender address cross-checked with a Go run of the same key).
+- Send/delegate/claim signed SIGN_MODE_DIRECT in-browser, broadcast via
+  POST /cosmos/tx/v1beta1/txs, inclusion confirmed (code check).
+- Faucet button POSTs {address} to api.artaquantum.com/faucet and shows
+  the result/txhash.
+- Fix: explorer/wallet tx lookup now uses transfer.sender (message.sender
+  does not exist on this chain).
+- 68/68 unit tests; CI PR #16 green (16s).
+
 ## Limitations
 
 - Devnet-only adapter; any future network needs a new `NetworkAdapter`
