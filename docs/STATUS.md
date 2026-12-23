@@ -91,6 +91,14 @@ no real funds, no UI wallet, no mobile app.
 - Headings Arta Quantum, chain-id arta-quantum-1, arta1 prefix untouched.
 - CI PR #12 green (18s).
 
+## Watch-only wallet page (2026-12-23, PR #14)
+
+- web/wallet.html: read-only watch-only wallet — full bech32 validation
+  (arta prefix + checksum), address in localStorage only, liquid/staked/
+  rewards per validator + recent txs via LCD api.artaquantum.com; no keys
+  or signing in the browser. Links added from index/explorer; supply card
+  wrap fixed. CI PR #14 green.
+
 ## Limitations
 
 - Devnet-only adapter; any future network needs a new `NetworkAdapter`
