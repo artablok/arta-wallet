@@ -85,7 +85,7 @@
         async function recentTxs(addr) {
           const enc = encodeURIComponent(addr);
           const q1 =
-            "/cosmos/tx/v1beta1/txs?events=message.sender='" + enc +
+            "/cosmos/tx/v1beta1/txs?events=transfer.sender='" + enc +
             "'&order_by=2&pagination.limit=5";
           try {
             const d = await jget(q1);
