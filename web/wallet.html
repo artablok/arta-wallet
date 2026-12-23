@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Arta Quantum — watch-only wallet</title>
+    <title>Arta Quantum — web wallet</title>
     <script src="https://cdn.tailwindcss.com"></script>
   </head>
   <body class="bg-slate-950 text-slate-100">
@@ -12,235 +12,444 @@
         <a href="index.html" class="hover:text-slate-200">&larr; Arta Quantum</a>
         <a href="explorer.html" class="hover:text-slate-200">Explorer</a>
       </nav>
-      <h1 class="mt-2 text-3xl font-bold">Watch-only wallet</h1>
+      <h1 class="mt-2 text-3xl font-bold">Web wallet</h1>
       <p class="mt-2 text-sm text-slate-400">
-        Track an <code class="rounded bg-slate-800 px-1">arta1...</code> address on chain
-        <code class="rounded bg-slate-800 px-1">arta-quantum-1</code> via the public LCD.
-        The address stays in your browser; <strong>no keys, no signing, no sending</strong> —
-        this page is read-only.
+        Chain <code class="rounded bg-slate-800 px-1">arta-quantum-1</code> · denom
+        <code class="rounded bg-slate-800 px-1">art</code> (6 decimals, ART) · gas
+        <code class="rounded bg-slate-800 px-1">0.057art</code>. Keys are created and
+        stored locally (localStorage) — the private key never leaves this browser.
+        All cryptography runs here: BIP39, BIP32, secp256k1, SIGN_MODE_DIRECT.
       </p>
 
-      <form id="f" class="mt-6 flex gap-2">
-        <input
-          id="addr"
-          name="addr"
-          placeholder="arta1&hellip;"
-          autocomplete="off"
-          spellcheck="false"
-          class="flex-1 rounded bg-slate-900 px-3 py-2 font-mono text-sm outline-none ring-indigo-600 focus:ring"
-        />
-        <button class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
-          Watch
-        </button>
-        <button
-          type="button"
-          id="forget"
-          class="rounded border border-slate-700 px-4 py-2 text-sm hover:border-slate-500"
-        >
-          Forget
-        </button>
-      </form>
-      <p class="mt-2 text-xs text-slate-500">
-        LCD endpoint:
-        <span class="font-mono">https://api.artaquantum.com</span>
-      </p>
+      <!-- unlock -->
+      <section id="unlock" class="mt-8 rounded-xl border border-slate-800 bg-slate-900 p-5">
+        <h2 class="mb-3 font-semibold">Unlock</h2>
+        <div class="space-y-3">
+          <div>
+            <button id="generate" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
+              Create new wallet (24 words)
+            </button>
+          </div>
+          <div id="new-mnemonic" class="hidden">
+            <p class="mb-1 text-xs text-amber-400">
+              Write these 24 words down and store them safely. Anyone with them controls the wallet.
+            </p>
+            <textarea id="new-mnemonic-text" readonly rows="3" class="w-full rounded bg-slate-800 p-2 font-mono text-sm"></textarea>
+          </div>
+          <form id="restore-form" class="flex flex-col gap-2">
+            <textarea
+              id="mnemonic"
+              rows="2"
+              placeholder="or restore: 24 BIP39 words separated by spaces"
+              class="w-full rounded bg-slate-800 p-2 font-mono text-sm outline-none ring-indigo-600 focus:ring"
+            ></textarea>
+            <div class="flex gap-2">
+              <button class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
+                Restore from words
+              </button>
+              <button
+                type="button"
+                id="forget"
+                class="rounded border border-slate-700 px-4 py-2 text-sm hover:border-slate-500"
+              >
+                Forget key (this browser)
+              </button>
+            </div>
+          </form>
+          <p id="unlock-error" class="hidden rounded border border-red-900 bg-red-950 p-2 text-sm text-red-300"></p>
+        </div>
+      </section>
 
-      <section id="out" class="mt-8 space-y-6"></section>
+      <!-- wallet -->
+      <section id="wallet" class="hidden space-y-6">
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold">Account</h2>
+            <button id="refresh" class="rounded border border-slate-700 px-3 py-1 text-xs hover:border-slate-500">
+              Refresh
+            </button>
+          </div>
+          <p class="mt-2 break-all font-mono text-sm" id="address"></p>
+          <div class="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+            <div class="rounded bg-slate-800 p-3">
+              <p class="text-xs text-slate-500">Liquid</p>
+              <p class="text-lg font-semibold" id="bal-liquid">&mdash;</p>
+            </div>
+            <div class="rounded bg-slate-800 p-3">
+              <p class="text-xs text-slate-500">Staked</p>
+              <p class="text-lg font-semibold" id="bal-staked">&mdash;</p>
+            </div>
+            <div class="rounded bg-slate-800 p-3">
+              <p class="text-xs text-slate-500">Rewards</p>
+              <p class="text-lg font-semibold" id="bal-rewards">&mdash;</p>
+            </div>
+          </div>
+        </div>
 
-      <script>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <h2 class="mb-3 font-semibold">Send ART</h2>
+          <form id="send-form" class="flex flex-col gap-2 sm:flex-row">
+            <input id="send-to" placeholder="arta1&hellip; recipient" class="flex-1 rounded bg-slate-800 px-3 py-2 font-mono text-sm outline-none ring-indigo-600 focus:ring" />
+            <input id="send-amount" placeholder="amount (ART)" class="w-36 rounded bg-slate-800 px-3 py-2 font-mono text-sm outline-none ring-indigo-600 focus:ring" />
+            <button class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">Send</button>
+          </form>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <h2 class="mb-3 font-semibold">Staking</h2>
+          <div id="validators" class="space-y-2 text-sm"></div>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <h2 class="mb-3 font-semibold">Faucet</h2>
+          <p class="mb-2 text-xs text-slate-500">One request sends 10 ART to this wallet.</p>
+          <button id="faucet" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
+            Request 10 ART from faucet
+          </button>
+        </div>
+      </section>
+
+      <p id="status" class="mt-6 hidden rounded border border-slate-700 bg-slate-900 p-3 text-sm"></p>
+
+      <script type="module">
+        import { generateMnemonic, validateMnemonic, mnemonicToSeed } from "./vendor/bip39.js";
+        import { derivePath } from "./vendor/bip32.js";
+        import { getPublicKey, signDigest } from "./vendor/secp256k1.js";
+        import { sha256, pubkeyToAddressBytes } from "./vendor/hashes.js";
+        import { encodeBech32, decodeBech32 } from "./vendor/bech32.js";
+        import {
+          encodeMsgSend,
+          encodeMsgDelegate,
+          encodeMsgWithdrawDelegatorReward,
+          encodeTxBody,
+          encodeAuthInfo,
+          encodeSignDoc,
+          encodeTxRaw,
+        } from "./vendor/cosmos-tx.js";
+
         const LCD = "https://api.artaquantum.com";
-        const HRP = "arta";
+        const CHAIN_ID = "arta-quantum-1";
+        const DENOM = "art";
+        const GAS_PRICE = 0.057;
+        const PATH = [44 | 0x80000000, 118 | 0x80000000, 0 | 0x80000000, 0, 0];
+        const KEY_STORAGE = "arta_wallet_key_b64";
 
-        // --- bech32 decode with checksum (BIP-0173) ---
-        const CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
-        const GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
-        function hrpExpand(hrp) {
-          const r = [];
-          for (let i = 0; i < hrp.length; i++) r.push(hrp.charCodeAt(i) >> 5);
-          r.push(0);
-          for (let i = 0; i < hrp.length; i++) r.push(hrp.charCodeAt(i) & 31);
-          return r;
-        }
-        function polymod(values) {
-          let chk = 1;
-          for (const v of values) {
-            const top = chk >> 25;
-            chk = ((chk & 0x1ffffff) << 5) ^ v;
-            for (let i = 0; i < 5; i++) if ((top >> i) & 1) chk ^= GEN[i];
-          }
-          return chk;
-        }
-        function convertBits(data, from, to, pad) {
-          let acc = 0, bits = 0;
-          const ret = [];
-          const maxv = (1 << to) - 1;
-          for (const v of data) {
-            acc = (acc << from) | v;
-            bits += from;
-            while (bits >= to) {
-              bits -= to;
-              ret.push((acc >> bits) & maxv);
-            }
-          }
-          if (pad && bits > 0) ret.push((acc << (to - bits)) & maxv);
-          return ret;
-        }
-        function decodeBech32(addr) {
-          if (addr !== addr.toLowerCase() && addr !== addr.toUpperCase())
-            throw new Error("mixed case");
-          const a = addr.toLowerCase();
-          const sep = a.lastIndexOf("1");
-          if (sep < 1 || sep + 7 > a.length) throw new Error("bad shape");
-          const hrp = a.slice(0, sep);
-          const data = [];
-          for (const ch of a.slice(sep + 1)) {
-            const v = CHARSET.indexOf(ch);
-            if (v < 0) throw new Error("bad charset");
-            data.push(v);
-          }
-          if (polymod(hrpExpand(hrp).concat(data)) !== 1)
-            throw new Error("checksum");
-          return { hrp, bytes: convertBits(data.slice(0, -6), 5, 8, false) };
-        }
-        function validateArta(addr) {
-          const d = decodeBech32(String(addr || "").trim());
-          if (d.hrp !== HRP) throw new Error('expected prefix "arta"');
-          if (d.bytes.length !== 20) throw new Error("payload must be 20 bytes");
-          return true;
-        }
+        const $ = (id) => document.getElementById(id);
+        const status = (msg, ok = true) => {
+          const el = $("status");
+          el.classList.remove("hidden");
+          el.className =
+            "mt-6 rounded border p-3 text-sm " +
+            (ok ? "border-slate-700 bg-slate-900" : "border-red-900 bg-red-950 text-red-300");
+          el.textContent = msg;
+        };
 
-        const out = document.getElementById("out");
-        const esc = (s) =>
-          String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+        let account = null; // { priv, pub, address }
+
+        function toB64(u8) {
+          let s = "";
+          for (const b of u8) s += String.fromCharCode(b);
+          return btoa(s);
+        }
+        function fromB64(s) {
+          const bin = atob(s);
+          const out = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+          return out;
+        }
+        function artToBase(v) {
+          const [whole, frac = ""] = String(v).split(".");
+          return String(BigInt(whole) * 1_000_000n + BigInt((frac + "000000").slice(0, 6) || "0"));
+        }
 
         async function jget(path) {
           const r = await fetch(LCD + path);
-          if (!r.ok) {
-            const body = await r.text().catch(() => "");
-            throw new Error(path + " -> HTTP " + r.status + (body ? ": " + body.slice(0, 120) : ""));
-          }
+          if (!r.ok) throw new Error(path + " -> HTTP " + r.status);
           return r.json();
         }
-
-        function row(k, v) {
-          return (
-            '<div class="flex justify-between gap-4 border-b border-slate-800 py-2 text-sm">' +
-            '<span class="shrink-0 text-slate-400">' + esc(k) + "</span>" +
-            '<span class="break-all text-right font-mono">' + v + "</span></div>"
-          );
-        }
-        function card(title, inner) {
-          return (
-            '<div class="rounded-xl border border-slate-800 bg-slate-900 p-5">' +
-            '<h2 class="mb-2 font-semibold">' + esc(title) + "</h2>" + inner + "</div>"
-          );
-        }
-        function short(v) {
-          return esc(v.slice(0, 24)) + "&hellip;";
+        async function jpost(path, body) {
+          const r = await fetch(LCD + path, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          const text = await r.text();
+          let json = null;
+          try { json = JSON.parse(text); } catch { /* keep raw */ }
+          if (!r.ok) throw new Error(path + " -> HTTP " + r.status + ": " + text.slice(0, 200));
+          return json;
         }
 
-        async function recentTxs(addr) {
-          const enc = encodeURIComponent(addr);
+        function deriveAccount(seed) {
+          return derivePath(seed, PATH).then((node) => {
+            const pub = getPublicKey(node.privateKey, true);
+            const address = encodeBech32("arta", pubkeyToAddressBytes(pub));
+            return { priv: node.privateKey, pub, address };
+          });
+        }
+
+        async function unlockWithMnemonic(mnemonic) {
+          const normalized = await validateMnemonic(mnemonic);
+          const seed = await mnemonicToSeed(normalized);
+          account = await deriveAccount(seed);
+          localStorage.setItem(KEY_STORAGE, toB64(account.priv));
+          showWallet();
+        }
+
+        function unlockWithKey(priv) {
+          const pub = getPublicKey(priv, true);
+          account = { priv, pub, address: encodeBech32("arta", pubkeyToAddressBytes(pub)) };
+          showWallet();
+        }
+
+        function showWallet() {
+          $("unlock").classList.add("hidden");
+          $("wallet").classList.remove("hidden");
+          $("address").textContent = account.address;
+          refresh();
+        }
+
+        // ------------------------------------------------ balances
+        async function refresh() {
+          if (!account) return;
           try {
-            const d = await jget(
-              "/cosmos/tx/v1beta1/txs?events=message.sender='" + enc +
-                "'&order_by=2&pagination.limit=5"
-            );
-            if (d.tx_responses && d.tx_responses.length > 0) return d.tx_responses;
-          } catch (_) { /* fall through */ }
-          const d = await jget(
-            "/cosmos/tx/v1beta1/txs?events=transfer.recipient='" + enc +
-              "'&order_by=2&pagination.limit=5"
-          );
-          return d.tx_responses || [];
-        }
+            const [bal, dels, rew] = await Promise.all([
+              jget("/cosmos/bank/v1beta1/balances/" + account.address),
+              jget("/cosmos/staking/v1beta1/delegations/" + account.address).catch(() => null),
+              jget("/cosmos/distribution/v1beta1/delegators/" + account.address + "/rewards").catch(() => null),
+            ]);
+            const art = (bal.balances || []).find((b) => b.denom === DENOM)?.amount || "0";
+            $("bal-liquid").textContent = (Number(art) / 1e6).toLocaleString("en-US") + " ART";
 
-        async function load(addr) {
-          out.innerHTML = "";
-          try {
-            validateArta(addr);
+            let staked = 0n;
+            const perVal = {};
+            if (dels && dels.delegation_responses) {
+              for (const d of dels.delegation_responses) {
+                const amt = BigInt(d.balance?.amount || "0");
+                staked += amt;
+                perVal[d.delegation.validator_address] = { staked: amt, reward: 0n };
+              }
+            }
+            let rewards = 0n;
+            if (rew && rew.rewards) {
+              for (const r of rew.rewards) {
+                const amt = (r.reward || []).find((c) => c.denom === DENOM)?.amount || "0";
+                const whole = BigInt(amt.split(".")[0] || "0");
+                rewards += whole;
+                perVal[r.validator_address] = perVal[r.validator_address] || { staked: 0n, reward: 0n };
+                perVal[r.validator_address].reward = whole;
+              }
+            }
+            $("bal-staked").textContent = (Number(staked) / 1e6).toLocaleString("en-US") + " ART";
+            $("bal-rewards").textContent = (Number(rewards) / 1e6).toLocaleString("en-US") + " ART";
+            renderValidators(perVal);
           } catch (e) {
-            out.innerHTML =
-              '<p class="rounded border border-red-900 bg-red-950 p-3 text-sm text-red-300">Invalid arta1 address: ' +
-              esc(e.message) + "</p>";
+            status("Balance load failed: " + e.message, false);
+          }
+        }
+
+        async function renderValidators(perVal) {
+          const v = await jget("/cosmos/staking/v1beta1/validators?pagination.limit=100").catch(() => null);
+          const box = $("validators");
+          box.innerHTML = "";
+          if (!v || !v.validators || v.validators.length === 0) {
+            box.innerHTML = '<p class="text-sm text-slate-500">No validators found.</p>';
             return;
           }
-          try {
-            const [bal, delegations, rewards, txs] = await Promise.all([
-              jget("/cosmos/bank/v1beta1/balances/" + addr),
-              jget("/cosmos/staking/v1beta1/delegations/" + addr).catch(() => null),
-              jget("/cosmos/distribution/v1beta1/delegators/" + addr + "/rewards").catch(() => null),
-              recentTxs(addr).catch(() => []),
-            ]);
-
-            const art = (bal.balances || []).find((b) => b.denom === "art")?.amount || "0";
-
-            let html = card(
-              "Account",
-              row("address", esc(addr)) + row("liquid balance", esc(art) + " art")
-            );
-
-            let total = 0n, delRows = "";
-            if (delegations && delegations.delegation_responses) {
-              for (const d of delegations.delegation_responses) {
-                const amt = BigInt(d.balance?.amount || "0");
-                total += amt;
-                delRows += row(short(d.delegation?.validator_address || "validator"), esc(amt.toString()) + " art");
-              }
-            }
-            html += card(
-              "Staking",
-              row("total staked", esc(total.toString()) + " art") +
-                (delRows || '<p class="text-sm text-slate-500">No delegations.</p>')
-            );
-
-            let rewTotal = 0n, rewRows = "";
-            if (rewards && rewards.rewards) {
-              for (const r of rewards.rewards) {
-                const amt = (r.reward || []).find((c) => c.denom === "art")?.amount || "0";
-                rewTotal += BigInt(amt.split(".")[0] || "0");
-                rewRows += row(short(r.validator_address || "validator"), esc(amt) + " art");
-              }
-            }
-            html += card(
-              "Rewards",
-              row("total (truncated)", esc(rewTotal.toString()) + " art") +
-                (rewRows || '<p class="text-sm text-slate-500">No rewards.</p>')
-            );
-
-            let txRows = "";
-            if (txs.length > 0) {
-              for (const t of txs)
-                txRows += row("height " + t.height, esc(t.txhash.slice(0, 20)) + "&hellip; code " + t.code);
-            } else {
-              txRows = '<p class="text-sm text-slate-500">No indexed transactions found.</p>';
-            }
-            html += card("Recent transactions (max 5)", txRows);
-
-            out.innerHTML = html;
-            localStorage.setItem("arta_watch_addr", addr);
-          } catch (e) {
-            out.innerHTML =
-              '<p class="rounded border border-red-900 bg-red-950 p-3 text-sm text-red-300">Query failed: ' +
-              esc(e.message) + "</p>";
+          for (const val of v.validators) {
+            const addr = val.operator_address;
+            const moniker = val.description?.moniker || addr;
+            const info = perVal[addr] || { staked: 0n, reward: 0n };
+            const row = document.createElement("div");
+            row.className = "rounded bg-slate-800 p-3";
+            row.innerHTML =
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div><p class="font-medium">' + esc(moniker) + "</p>" +
+              '<p class="text-xs text-slate-500">staked ' + (Number(info.staked) / 1e6) +
+              " ART &middot; reward " + (Number(info.reward) / 1e6) + " ART</p></div>" +
+              '<div class="flex gap-2">' +
+              '<button data-act="delegate" class="rounded border border-slate-600 px-3 py-1 text-xs hover:border-slate-400">Delegate</button>' +
+              (info.reward > 0n
+                ? '<button data-act="rewards" class="rounded border border-slate-600 px-3 py-1 text-xs hover:border-slate-400">Claim rewards</button>'
+                : "") +
+              "</div></div>";
+            row.querySelector('[data-act="delegate"]').addEventListener("click", () => {
+              const amount = prompt("Amount to delegate to " + moniker + " (ART):", "1");
+              if (amount) delegate(addr, artToBase(amount)).catch((e) => status(e.message, false));
+            });
+            const claimBtn = row.querySelector('[data-act="rewards"]');
+            if (claimBtn)
+              claimBtn.addEventListener("click", () =>
+                claimRewards(addr).catch((e) => status(e.message, false)),
+              );
+            box.appendChild(row);
           }
         }
 
-        document.getElementById("f").addEventListener("submit", (e) => {
-          e.preventDefault();
-          load(document.getElementById("addr").value.trim());
-        });
-        document.getElementById("forget").addEventListener("click", () => {
-          localStorage.removeItem("arta_watch_addr");
-          document.getElementById("addr").value = "";
-          out.innerHTML = "";
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+        }
+
+        // ------------------------------------------------ signing core
+        async function signAndBroadcast(messages, memo, gasLimit) {
+          const accInfo = await jget("/cosmos/auth/v1beta1/accounts/" + account.address);
+          const base = accInfo.account?.base_account || accInfo.account;
+          const accountNumber = base.account_number;
+          const sequence = base.sequence;
+          const feeAmount = String(Math.ceil(gasLimit * GAS_PRICE));
+
+          const bodyBytes = encodeTxBody(messages, memo);
+          const authInfoBytes = encodeAuthInfo({
+            pubkeyCompressed: account.pub,
+            sequence,
+            feeDenom: DENOM,
+            feeAmount,
+            gasLimit,
+          });
+          const signDoc = encodeSignDoc({ bodyBytes, authInfoBytes, chainId: CHAIN_ID, accountNumber });
+          const digest = sha256(signDoc);
+          const signature = signDigest(account.priv, digest);
+          const txBytes = encodeTxRaw({ bodyBytes, authInfoBytes, signatures: [signature] });
+
+          const res = await jpost("/cosmos/tx/v1beta1/txs", { tx_bytes: toB64(txBytes) });
+          const hash = res?.tx_response?.txhash;
+          if (!hash) throw new Error("broadcast failed: " + JSON.stringify(res).slice(0, 200));
+          status("Broadcast ok, txhash: " + hash + " — confirming...");
+          for (let i = 0; i < 30; i++) {
+            await new Promise((r) => setTimeout(r, 2000));
+            const q = await jget("/cosmos/tx/v1beta1/txs/" + hash).catch(() => null);
+            if (q && q.tx_response) {
+              if (Number(q.tx_response.code) === 0) {
+                status("Included at height " + q.tx_response.height + ", code 0. txhash: " + hash);
+              } else {
+                status("Included with code " + q.tx_response.code + ": " + (q.tx_response.raw_log || "").slice(0, 200), false);
+              }
+              refresh();
+              return;
+            }
+          }
+          status("tx not found yet, hash: " + hash, false);
+        }
+
+        async function transfer(to, amountBase) {
+          decodeBech32(to); // throws on invalid
+          await signAndBroadcast(
+            [
+              {
+                typeUrl: "/cosmos.bank.v1beta1.MsgSend",
+                value: encodeMsgSend({
+                  fromAddress: account.address,
+                  toAddress: to,
+                  denom: DENOM,
+                  amount: amountBase,
+                }),
+              },
+            ],
+            "",
+            100000,
+          );
+        }
+
+        async function delegate(validator, amountBase) {
+          await signAndBroadcast(
+            [
+              {
+                typeUrl: "/cosmos.staking.v1beta1.MsgDelegate",
+                value: encodeMsgDelegate({
+                  delegatorAddress: account.address,
+                  validatorAddress: validator,
+                  denom: DENOM,
+                  amount: amountBase,
+                }),
+              },
+            ],
+            "",
+            200000,
+          );
+        }
+
+        async function claimRewards(validator) {
+          await signAndBroadcast(
+            [
+              {
+                typeUrl: "/cosmos.distribution.v1beta1.MsgWithdrawDelegatorReward",
+                value: encodeMsgWithdrawDelegatorReward({
+                  delegatorAddress: account.address,
+                  validatorAddress: validator,
+                }),
+              },
+            ],
+            "",
+            200000,
+          );
+        }
+
+        // ------------------------------------------------ UI wiring
+        $("generate").addEventListener("click", async () => {
+          try {
+            const m = await generateMnemonic();
+            $("new-mnemonic").classList.remove("hidden");
+            $("new-mnemonic-text").value = m;
+            await unlockWithMnemonic(m);
+            status("Wallet created. Back up the 24 words now — they are the only way to recover funds.");
+          } catch (e) {
+            status(e.message, false);
+          }
         });
 
-        const saved = localStorage.getItem("arta_watch_addr");
-        if (saved) {
-          document.getElementById("addr").value = saved;
-          load(saved);
-        }
+        $("restore-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          unlockWithMnemonic($("mnemonic").value).catch((err) => {
+            const el = $("unlock-error");
+            el.classList.remove("hidden");
+            el.textContent = err.message;
+          });
+        });
+
+        $("forget").addEventListener("click", () => {
+          localStorage.removeItem(KEY_STORAGE);
+          account = null;
+          $("wallet").classList.add("hidden");
+          $("unlock").classList.remove("hidden");
+          status("Key removed from this browser.");
+        });
+
+        $("refresh").addEventListener("click", refresh);
+
+        $("send-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const to = $("send-to").value.trim();
+          const amount = $("send-amount").value.trim();
+          transfer(to, artToBase(amount)).catch((err) => status(err.message, false));
+        });
+
+        $("faucet").addEventListener("click", async () => {
+          try {
+            const res = await fetch("https://api.artaquantum.com/faucet", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ address: account.address }),
+            });
+            const text = await res.text();
+            if (!res.ok) throw new Error("HTTP " + res.status + ": " + text.slice(0, 200));
+            status("Faucet response: " + text);
+            setTimeout(refresh, 5000);
+          } catch (e) {
+            status("Faucet failed: " + e.message, false);
+          }
+        });
+
+        // auto-unlock if a key exists in this browser
+        (function init() {
+          const saved = localStorage.getItem(KEY_STORAGE);
+          if (saved) {
+            try {
+              unlockWithKey(fromB64(saved));
+            } catch {
+              localStorage.removeItem(KEY_STORAGE);
+            }
+          }
+        })();
       </script>
     </main>
   </body>
