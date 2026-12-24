@@ -147,6 +147,16 @@ no real funds, no UI wallet, no mobile app.
   with socials (X, Telegram x2, email, artablockchain.in). Full EN/RU.
 - CI PR #24 green (13s). Deploy: Netlify drag-and-drop of web/ as before.
 
+## 2026-12-24 morning (PR #26, PR #27)
+
+- Stake fee buffer: Max button + hint (leave ~0.05 ART for fees) in the
+  staking form — failed txs still burn ~0.0114 ART.
+- Cloudflare Web Analytics placeholders before </head> in index.html and
+  wallet.html. BLOCKER: beacon token must come from the Cloudflare
+  dashboard registered to support@artablockchain.in (owner account) —
+  integration is a one-line paste once the token is shared. No fake token.
+- Mobile app: waiting for explicit owner approval; stack discussion first.
+
 ## Limitations
 
 - Devnet-only adapter; any future network needs a new `NetworkAdapter`
