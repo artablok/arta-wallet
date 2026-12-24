@@ -117,11 +117,22 @@
           <h2 class="mb-3 font-semibold" data-i18n="earnTitle">Stake to earn</h2>
           <div class="flex flex-col gap-2 sm:flex-row">
             <select id="earn-validator" class="flex-1 rounded bg-slate-800 px-3 py-2 text-sm"></select>
-            <input id="earn-amount" placeholder="ART" class="w-32 rounded bg-slate-800 px-3 py-2 font-mono text-sm" />
+            <div class="flex items-center gap-2">
+              <input id="earn-amount" placeholder="ART" class="w-32 rounded bg-slate-800 px-3 py-2 font-mono text-sm" />
+              <button
+                type="button"
+                id="earn-max"
+                class="rounded border border-slate-600 px-3 py-2 text-xs hover:border-slate-400"
+                data-i18n="maxBtn"
+              >
+                Max
+              </button>
+            </div>
             <button id="earn-go" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
               <span data-i18n="earnGo">Stake</span>
             </button>
           </div>
+          <p class="mt-2 text-xs text-slate-500" data-i18n="feeBuffer">Leave ~0.05 ART for network fees</p>
         </div>
 
         <!-- send form -->
@@ -201,6 +212,8 @@
             forget: "Forget key on this device",
             earnTitle: "Stake to earn",
             earnGo: "Stake",
+            maxBtn: "Max",
+            feeBuffer: "Leave ~0.05 ART for network fees",
             sendTitle: "Send ART",
             sendGo: "Send",
             invite: "Invite friends",
@@ -232,6 +245,8 @@
             forget: "Забыть ключ на этом устройстве",
             earnTitle: "Стейкинг — заработок",
             earnGo: "Застейкать",
+            maxBtn: "Макс",
+            feeBuffer: "Оставьте ~0.05 ART на комиссию сети",
             sendTitle: "Отправить ART",
             sendGo: "Отправить",
             invite: "Пригласить друзей",
@@ -273,6 +288,7 @@
         let account = null;
         let validators = [];
         let lastRefCount = 0;
+        let currentLiquidArt = 0;
 
         // referral capture from URL
         (function captureRef() {
@@ -368,6 +384,7 @@
               jget("/cosmos/distribution/v1beta1/delegators/" + account.address + "/rewards").catch(() => null),
             ]);
             const art = (bal.balances || []).find((b) => b.denom === DENOM)?.amount || "0";
+            currentLiquidArt = Number(art) / 1e6;
             let staked = 0n, rewards = 0n;
             const perVal = {};
             if (dels && dels.delegation_responses) {
@@ -612,6 +629,10 @@
         $("send-open").addEventListener("click", () => {
           $("send-form-box").classList.toggle("hidden");
           $("earn-form").classList.add("hidden");
+        });
+        $("earn-max").addEventListener("click", () => {
+          const max = Math.max(0, currentLiquidArt - 0.05);
+          $("earn-amount").value = max.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
         });
         $("earn-go").addEventListener("click", () => {
           const val = $("earn-validator").value;
