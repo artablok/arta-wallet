@@ -1,6 +1,8 @@
 /**
  * BIP-0039 mnemonics (24 words) for the Arta Quantum web wallet.
  * Wordlist: vendored from the BIPs repository (bip-0039/english.txt).
+ * BIP-0039 (Marek Palatinus, Pavol Rusnak, Aaron Voisine, Sean Bowe) states
+ * that it falls under the MIT License: https://github.com/bitcoin/bips
  * Seed derivation uses WebCrypto PBKDF2-HMAC-SHA512 (2048 rounds, salt "mnemonic").
  */
 

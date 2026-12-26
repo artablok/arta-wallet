@@ -1,6 +1,9 @@
 /**
  * Synchronous SHA-256 and RIPEMD-160 for the Arta Quantum web wallet.
- * Original implementation by Arta Blockchain LLC (public domain style).
+ * SHA-256 implements the public standard FIPS PUB 180-4. No third-party
+ * source is recorded for that part.
+ * RIPEMD-160 is ported from hash.js (Fedor Indutny, MIT). The original
+ * copyright and permission notice is reproduced above that section.
  * Only what the wallet needs: whole-message digests over Uint8Array.
  */
 
@@ -99,8 +102,32 @@ function rol(x, n) {
 }
 
 // ---------------------------------------------------------------- RIPEMD-160
-// Structure ported from hash.js (MIT, copyright Fedor Indutny) and verified
-// against the node:crypto oracle; adapted to Uint8Array by Arta Blockchain LLC.
+// Ported from hash.js, lib/hash/ripemd.js (https://github.com/indutny/hash.js),
+// adapted to Uint8Array and tested against node:crypto.
+// Original notice from the hash.js README:
+//
+// This software is licensed under the MIT License.
+//
+// Copyright Fedor Indutny, 2014.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a
+// copy of this software and associated documentation files (the
+// "Software"), to deal in the Software without restriction, including
+// without limitation the rights to use, copy, modify, merge, publish,
+// distribute, sublicense, and/or sell copies of the Software, and to permit
+// persons to whom the Software is furnished to do so, subject to the
+// following conditions:
+//
+// The above copyright notice and this permission notice shall be included
+// in all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+// OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+// NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+// DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+// USE OR OTHER DEALINGS IN THE SOFTWARE.
 const R160 = [
   0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 7, 4, 13, 1, 10, 6, 15, 3, 12, 0, 9, 5, 2, 14, 11, 8,
   3, 10, 14, 4, 9, 15, 8, 1, 2, 7, 0, 6, 13, 11, 5, 12, 1, 9, 11, 10, 0, 8, 12, 4, 13, 3, 7, 15, 14, 5, 6, 2,
