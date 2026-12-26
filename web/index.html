@@ -6,7 +6,7 @@
     <title>Arta Quantum — Arta Blockchain LLC</title>
     <meta
       name="description"
-      content="Arta Quantum — sovereign proof-of-stake blockchain. Live mainnet arta-quantum-1, fair 1B ART emission, real staking rewards. By Arta Blockchain LLC."
+      content="Arta Quantum — experimental proof-of-stake blockchain by Arta Blockchain LLC. Public network arta-quantum-1, browser wallet and explorer."
     />
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -48,9 +48,9 @@
           <span class="text-lg font-bold tracking-tight">Arta Quantum</span>
         </a>
         <nav class="hidden items-center gap-6 text-sm text-stone-600 md:flex">
-          <a href="#why" class="hover:text-stone-900" data-i18n="navWhy">Why us</a>
-          <a href="#get" class="hover:text-stone-900" data-i18n="navGet">Get coins</a>
-          <a href="#earn" class="hover:text-stone-900" data-i18n="navEarn">Earn</a>
+          <a href="#why" class="hover:text-stone-900" data-i18n="navWhy">About</a>
+          <a href="#get" class="hover:text-stone-900" data-i18n="navGet">Wallet guide</a>
+          <a href="#params" class="hover:text-stone-900" data-i18n="navParams">Parameters</a>
           <a href="#roadmap" class="hover:text-stone-900" data-i18n="navRoad">Roadmap</a>
         </nav>
         <div class="flex items-center gap-3">
@@ -70,15 +70,12 @@
       <section class="py-14 sm:py-20">
         <p class="inline-flex items-center gap-2 rounded-full border border-teal-700/30 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800">
           <span class="h-1.5 w-1.5 rounded-full bg-teal-600"></span>
-          <span data-i18n="badge">Mainnet live · arta-quantum-1</span>
+          <span data-i18n="badge">Public network running · arta-quantum-1</span>
         </p>
         <h1 class="mt-5 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">
-          <span data-i18n="heroTitle">Own blockchain. Own rules.</span>
+          <span data-i18n="heroTitle">An experimental proof-of-stake network</span>
         </h1>
-        <p class="mt-5 max-w-2xl text-lg leading-relaxed text-stone-600" data-i18n="heroSub">
-          Arta Quantum is a sovereign proof-of-stake network built on Cosmos SDK — with its own
-          validators, fair 1,000,000,000 ART emission and no hidden mint. Live since December 2026.
-        </p>
+        <p class="mt-5 max-w-2xl text-lg leading-relaxed text-stone-600" data-i18n="heroSub">Arta Quantum is a separate blockchain built on Cosmos SDK and CometBFT. The network arta-quantum-1 has produced blocks since 23 December 2026.</p>
         <div class="mt-8 flex flex-wrap gap-3">
           <a
             href="wallet.html"
@@ -87,12 +84,13 @@
             >Create wallet</a
           >
           <a
-            href="wallet.html"
+            href="explorer.html"
             class="rounded-full border border-stone-300 bg-white px-6 py-3 text-sm font-semibold text-stone-800 hover:border-stone-500"
             data-i18n="heroCta2"
-            >Get 10 ART free</a
+            >Open explorer</a
           >
         </div>
+        <p class="card mt-8 max-w-3xl p-5 text-sm leading-relaxed text-stone-700" data-i18n="notice">Experimental network. It has had no independent security audit. All active validators are currently run by the team. ART is the network's technical coin: we make no promise about its value, income or exchange listing. This page is not an investment offer.</p>
 
         <!-- live strip -->
         <div class="mt-10 grid gap-3 sm:grid-cols-3">
@@ -112,80 +110,57 @@
         <p class="mt-2 text-xs text-stone-400" data-i18n="liveNote">Live from api.artaquantum.com, updates every 15s</p>
       </section>
 
-      <!-- why not a token -->
+      <!-- about the network -->
       <section id="why" class="border-t border-stone-200 py-16">
-        <h2 class="text-2xl font-bold tracking-tight sm:text-3xl" data-i18n="whyTitle">Why we are not a token</h2>
-        <p class="mt-2 max-w-2xl text-stone-600" data-i18n="whySub">
-          No rented chain, no admin keys, no promises. Arta Quantum runs on its own infrastructure.
-        </p>
+        <h2 class="text-2xl font-bold tracking-tight sm:text-3xl" data-i18n="whyTitle">About the network</h2>
+        <p class="mt-2 max-w-2xl text-stone-600" data-i18n="whySub">What is running today, and what has not been confirmed yet.</p>
         <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div class="card p-6">
-            <p class="text-sm font-semibold text-orange-700" data-i18n="why1t">Own blockchain</p>
-            <p class="mt-2 text-sm leading-relaxed text-stone-600" data-i18n="why1d">
-              Proof-of-stake on Cosmos SDK + CometBFT. Finality in seconds, not minutes.
-            </p>
+            <p class="text-sm font-semibold text-orange-700" data-i18n="why1t">Technology</p>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600" data-i18n="why1d">Proof-of-stake on Cosmos SDK and CometBFT. Accounts use standard secp256k1 keys; post-quantum keys are research only.</p>
           </div>
           <div class="card p-6">
-            <p class="text-sm font-semibold text-orange-700" data-i18n="why2t">Own validators</p>
-            <p class="mt-2 text-sm leading-relaxed text-stone-600" data-i18n="why2d">
-              A dedicated validator set run by the team — no rent-seeking middlemen at launch.
-            </p>
+            <p class="text-sm font-semibold text-orange-700" data-i18n="why2t">Validators</p>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600" data-i18n="why2d">The current validators are run by the team. Independent validators are not confirmed.</p>
           </div>
           <div class="card p-6">
-            <p class="text-sm font-semibold text-orange-700" data-i18n="why3t">Fair emission</p>
-            <p class="mt-2 text-sm leading-relaxed text-stone-600" data-i18n="why3d">
-              1,000,000,000 ART in genesis. No hidden mint path, reserve is locked and public.
-            </p>
+            <p class="text-sm font-semibold text-orange-700" data-i18n="why3t">Supply</p>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600" data-i18n="why3d">About 1,000,000,000 ART at launch. Supply is not capped: the protocol issues new ART as staking inflation, shown below.</p>
           </div>
           <div class="card p-6">
-            <p class="text-sm font-semibold text-orange-700" data-i18n="why4t">Live mainnet</p>
-            <p class="mt-2 text-sm leading-relaxed text-stone-600" data-i18n="why4d">
-              Producing blocks since December 2026 — you can check every number on this page on-chain.
-            </p>
+            <p class="text-sm font-semibold text-orange-700" data-i18n="why4t">Public data</p>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600" data-i18n="why4d">Block height, validators and supply on this page are read from the network's public API.</p>
           </div>
         </div>
       </section>
 
       <!-- how to get coins -->
       <section id="get" class="border-t border-stone-200 py-16">
-        <h2 class="text-2xl font-bold tracking-tight sm:text-3xl" data-i18n="getTitle">How to get coins</h2>
+        <h2 class="text-2xl font-bold tracking-tight sm:text-3xl" data-i18n="getTitle">How to use the wallet</h2>
         <div class="mt-8 grid gap-4 md:grid-cols-3">
           <div class="card p-6">
             <p class="text-3xl font-extrabold text-stone-300">01</p>
             <p class="mt-3 font-semibold" data-i18n="get1t">Create a wallet</p>
-            <p class="mt-2 text-sm leading-relaxed text-stone-600" data-i18n="get1d">
-              Two minutes in the browser. No app store, no signup — the key never leaves your device.
-            </p>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600" data-i18n="get1d">It runs in the browser without registration. The key is stored on your device.</p>
           </div>
           <div class="card p-6">
             <p class="text-3xl font-extrabold text-stone-300">02</p>
             <p class="mt-3 font-semibold" data-i18n="get2t">Write down 24 words</p>
-            <p class="mt-2 text-sm leading-relaxed text-stone-600" data-i18n="get2d">
-              On paper. They are the only password — nobody can reset them for you.
-            </p>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600" data-i18n="get2d">On paper. They are the only password — nobody can reset them for you.</p>
           </div>
           <div class="card p-6">
             <p class="text-3xl font-extrabold text-stone-300">03</p>
-            <p class="mt-3 font-semibold" data-i18n="get3t">Get free coins</p>
-            <p class="mt-2 text-sm leading-relaxed text-stone-600" data-i18n="get3d">
-              10 ART per day from the faucet. Invite friends: they get 12 ART, you get 2 ART each.
-            </p>
+            <p class="mt-3 font-semibold" data-i18n="get3t">Request ART for testing</p>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600" data-i18n="get3d">The wallet includes a faucet with a daily limit. ART received there is meant for trying the network, not as income.</p>
           </div>
         </div>
       </section>
 
-      <!-- earn -->
-      <section id="earn" class="border-t border-stone-200 py-16">
-        <h2 class="text-2xl font-bold tracking-tight sm:text-3xl" data-i18n="earnTitle">Earn with staking</h2>
-        <p class="mt-2 max-w-2xl text-stone-600" data-i18n="earnSub">
-          Early stakers earn the highest APR — it declines as more ART is bonded. Validator
-          commission is only 10%.
-        </p>
-        <div class="mt-8 grid gap-4 sm:grid-cols-3">
-          <div class="card p-6">
-            <p class="text-xs font-medium uppercase tracking-wide text-stone-500" data-i18n="apr">Current APR (approx.)</p>
-            <p class="mt-1 text-3xl font-extrabold text-orange-700 tabular-nums" id="m-apr">&mdash;</p>
-          </div>
+      <!-- network parameters -->
+      <section id="params" class="border-t border-stone-200 py-16">
+        <h2 class="text-2xl font-bold tracking-tight sm:text-3xl" data-i18n="paramsTitle">Network parameters</h2>
+        <p class="mt-2 max-w-2xl text-stone-600" data-i18n="paramsSub">Current values reported by the network. They change over time and are not a forecast of income. Staked ART is locked for 21 days after unstaking and can be reduced by network penalties.</p>
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
           <div class="card p-6">
             <p class="text-xs font-medium uppercase tracking-wide text-stone-500" data-i18n="bonded">Bonded (staked)</p>
             <p class="mt-1 text-3xl font-extrabold tabular-nums" id="m-bonded">&mdash;</p>
@@ -195,12 +170,6 @@
             <p class="mt-1 text-3xl font-extrabold tabular-nums" id="m-inflation">&mdash;</p>
           </div>
         </div>
-        <a
-          href="wallet.html"
-          class="mt-6 inline-block rounded-full bg-orange-600 px-6 py-3 text-sm font-semibold text-white hover:bg-orange-700"
-          data-i18n="earnCta"
-          >Start staking</a
-        >
       </section>
 
       <!-- live feed -->
@@ -213,11 +182,12 @@
       <!-- roadmap -->
       <section id="roadmap" class="border-t border-stone-200 py-16">
         <h2 class="text-2xl font-bold tracking-tight sm:text-3xl" data-i18n="roadTitle">Roadmap</h2>
+        <p class="mt-2 max-w-2xl text-stone-600" data-i18n="roadNote">Plans, not commitments. Dates and scope are under review.</p>
         <ol class="mt-8 space-y-0">
           <li class="flex gap-4 border-l-2 border-teal-600 pb-8 pl-6">
             <div>
               <p class="text-sm font-semibold text-teal-700">Q4 2026</p>
-              <p class="font-semibold" data-i18n="road1">Web wallet, faucet, staking &mdash; done</p>
+              <p class="font-semibold" data-i18n="road1">Web wallet, faucet, staking — available</p>
             </div>
           </li>
           <li class="flex gap-4 border-l-2 border-stone-300 pb-8 pl-6">
@@ -229,7 +199,7 @@
           <li class="flex gap-4 border-l-2 border-stone-300 pb-8 pl-6">
             <div>
               <p class="text-sm font-semibold text-stone-500">Q2 2027</p>
-              <p class="font-medium text-stone-700" data-i18n="road3">Multichain: Tron / ETH / BNB</p>
+              <p class="font-medium text-stone-700" data-i18n="road3">Research: connections to other networks</p>
             </div>
           </li>
 
@@ -244,7 +214,7 @@
               <span class="inline-block h-3 w-3 rounded-sm bg-orange-600"></span>
               <span class="font-bold tracking-tight">Arta Quantum</span>
             </div>
-            <p class="mt-2 text-sm text-stone-500" data-i18n="footerTag">Sovereign PoS blockchain by Arta Blockchain LLC.</p>
+            <p class="mt-2 text-sm text-stone-500" data-i18n="footerTag">Experimental PoS blockchain by Arta Blockchain LLC.</p>
           </div>
           <div class="grid grid-cols-2 gap-6 text-sm sm:grid-cols-3">
             <div>
@@ -252,7 +222,7 @@
               <ul class="mt-2 space-y-1.5 text-stone-600">
                 <li><a href="wallet.html" class="hover:text-stone-900" data-i18n="fWallet">Wallet</a></li>
                 <li><a href="explorer.html" class="hover:text-stone-900" data-i18n="fExplorer">Explorer</a></li>
-                <li><a href="https://artablockchain.in/" class="hover:text-stone-900" target="_blank" rel="noopener" data-i18n="fEcosystem">Ecosystem site</a></li>
+                <li><a href="https://artablockchain.in/" class="hover:text-stone-900" target="_blank" rel="noopener" data-i18n="fEcosystem">Company site</a></li>
               </ul>
             </div>
             <div>
@@ -280,111 +250,107 @@
 
       const I18N = {
         en: {
-          navWhy: "Why us",
-          navGet: "Get coins",
-          navEarn: "Earn",
+          navWhy: "About",
+          navGet: "Wallet guide",
           navRoad: "Roadmap",
           navWallet: "Wallet",
-          badge: "Mainnet live · arta-quantum-1",
-          heroTitle: "Own blockchain. Own rules.",
-          heroSub:
-            "Arta Quantum is a sovereign proof-of-stake network built on Cosmos SDK — with its own validators, fair 1,000,000,000 ART emission and no hidden mint. Live since December 2026.",
+          badge: "Public network running · arta-quantum-1",
+          heroTitle: "An experimental proof-of-stake network",
+          heroSub: "Arta Quantum is a separate blockchain built on Cosmos SDK and CometBFT. The network arta-quantum-1 has produced blocks since 23 December 2026.",
           heroCta1: "Create wallet",
-          heroCta2: "Get 10 ART free",
+          heroCta2: "Open explorer",
           liveHeight: "Block height",
           liveVals: "Validators",
           liveSupply: "ART supply",
           liveNote: "Live from api.artaquantum.com, updates every 15s",
-          whyTitle: "Why we are not a token",
-          whySub: "No rented chain, no admin keys, no promises. Arta Quantum runs on its own infrastructure.",
-          why1t: "Own blockchain",
-          why1d: "Proof-of-stake on Cosmos SDK + CometBFT. Finality in seconds, not minutes.",
-          why2t: "Own validators",
-          why2d: "A dedicated validator set run by the team — no rent-seeking middlemen at launch.",
-          why3t: "Fair emission",
-          why3d: "1,000,000,000 ART in genesis. No hidden mint path, reserve is locked and public.",
-          why4t: "Live mainnet",
-          why4d: "Producing blocks since December 2026 — you can check every number on this page on-chain.",
-          getTitle: "How to get coins",
+          whyTitle: "About the network",
+          whySub: "What is running today, and what has not been confirmed yet.",
+          why1t: "Technology",
+          why1d: "Proof-of-stake on Cosmos SDK and CometBFT. Accounts use standard secp256k1 keys; post-quantum keys are research only.",
+          why2t: "Validators",
+          why2d: "The current validators are run by the team. Independent validators are not confirmed.",
+          why3t: "Supply",
+          why3d: "About 1,000,000,000 ART at launch. Supply is not capped: the protocol issues new ART as staking inflation, shown below.",
+          why4t: "Public data",
+          why4d: "Block height, validators and supply on this page are read from the network's public API.",
+          getTitle: "How to use the wallet",
           get1t: "Create a wallet",
-          get1d: "Two minutes in the browser. No app store, no signup — the key never leaves your device.",
+          get1d: "It runs in the browser without registration. The key is stored on your device.",
           get2t: "Write down 24 words",
           get2d: "On paper. They are the only password — nobody can reset them for you.",
-          get3t: "Get free coins",
-          get3d: "10 ART per day from the faucet. Invite friends: they get 12 ART, you get 2 ART each.",
-          earnTitle: "Earn with staking",
-          earnSub:
-            "Early stakers earn the highest APR — it declines as more ART is bonded. Validator commission is only 10%.",
-          apr: "Current APR (approx.)",
+          get3t: "Request ART for testing",
+          get3d: "The wallet includes a faucet with a daily limit. ART received there is meant for trying the network, not as income.",
           bonded: "Bonded (staked)",
           inflation: "Inflation",
-          earnCta: "Start staking",
           feedTitle: "Live network",
           feedSub: "The last blocks produced by the network, from the LCD.",
           roadTitle: "Roadmap",
-          road1: "Web wallet, faucet, staking — done",
+          road1: "Web wallet, faucet, staking — available",
           road2: "Mobile app",
-          road3: "Multichain: Tron / ETH / BNB",
-          footerTag: "Sovereign PoS blockchain by Arta Blockchain LLC.",
+          road3: "Research: connections to other networks",
+          footerTag: "Experimental PoS blockchain by Arta Blockchain LLC.",
           fProducts: "Products",
           fWallet: "Wallet",
           fExplorer: "Explorer",
-          fEcosystem: "Ecosystem site",
+          fEcosystem: "Company site",
           fCommunity: "Community",
+          navParams: "Parameters",
+          notice: "Experimental network. It has had no independent security audit. All active validators are currently run by the team. ART is the network's technical coin: we make no promise about its value, income or exchange listing. This page is not an investment offer.",
+          paramsTitle: "Network parameters",
+          paramsSub: "Current values reported by the network. They change over time and are not a forecast of income. Staked ART is locked for 21 days after unstaking and can be reduced by network penalties.",
+          roadNote: "Plans, not commitments. Dates and scope are under review.",
           fContact: "Contact",
         },
         ru: {
-          navWhy: "Почему мы",
-          navGet: "Как получить",
-          navEarn: "Заработок",
+          navWhy: "О сети",
+          navGet: "Как пользоваться",
           navRoad: "Дорожная карта",
           navWallet: "Кошелёк",
-          badge: "Мейннет работает · arta-quantum-1",
-          heroTitle: "Свой блокчейн. Свои правила.",
-          heroSub:
-            "Arta Quantum — суверенная proof-of-stake сеть на Cosmos SDK со своими валидаторами, честной эмиссией 1 000 000 000 ART и без скрытой печати. В сети с декабря 2026 года.",
+          badge: "Публичная сеть работает · arta-quantum-1",
+          heroTitle: "Экспериментальная proof-of-stake сеть",
+          heroSub: "Arta Quantum — отдельный блокчейн на Cosmos SDK и CometBFT. Сеть arta-quantum-1 создаёт блоки с 23 декабря 2026 года.",
           heroCta1: "Создать кошелёк",
-          heroCta2: "Получить 10 ART бесплатно",
+          heroCta2: "Открыть эксплорер",
           liveHeight: "Высота блока",
           liveVals: "Валидаторы",
           liveSupply: "Предложение ART",
           liveNote: "Живые данные с api.artaquantum.com, обновление каждые 15 с",
-          whyTitle: "Почему мы не токен",
-          whySub: "Ни арендованной сети, ни админ-ключей, ни обещаний. Arta Quantum работает на собственной инфраструктуре.",
-          why1t: "Свой блокчейн",
-          why1d: "Proof-of-stake на Cosmos SDK + CometBFT. Финальность за секунды, не минуты.",
-          why2t: "Свои валидаторы",
-          why2d: "Выделенный сет валидаторов от команды — без посредников-рентье на старте.",
-          why3t: "Честная эмиссия",
-          why3d: "1 000 000 000 ART в генезисе. Скрытого минта нет, резерв заблокирован и публичен.",
-          why4t: "Живой мейннет",
-          why4d: "Сеть производит блоки с декабря 2026 — каждую цифру на этой странице можно проверить в блокчейне.",
-          getTitle: "Как получить монеты",
+          whyTitle: "О сети",
+          whySub: "Что работает сегодня и что пока не подтверждено.",
+          why1t: "Технология",
+          why1d: "Proof-of-stake на Cosmos SDK и CometBFT. Счета используют обычные ключи secp256k1; постквантовые ключи — только исследование.",
+          why2t: "Валидаторы",
+          why2d: "Нынешними валидаторами управляет команда. Независимые валидаторы не подтверждены.",
+          why3t: "Предложение",
+          why3d: "Около 1 000 000 000 ART при запуске. Верхнего предела нет: протокол выпускает новые ART как инфляцию стейкинга, она показана ниже.",
+          why4t: "Открытые данные",
+          why4d: "Высота блока, валидаторы и предложение на этой странице читаются из публичного API сети.",
+          getTitle: "Как пользоваться кошельком",
           get1t: "Создайте кошелёк",
-          get1d: "Две минуты в браузере. Без магазина приложений и регистрации — ключ не покидает устройство.",
+          get1d: "Работает в браузере без регистрации. Ключ хранится на вашем устройстве.",
           get2t: "Запишите 24 слова",
           get2d: "На бумагу. Это единственный пароль — никто не сможет его сбросить за вас.",
-          get3t: "Получите монеты",
-          get3d: "10 ART в день с крана. Приглашайте друзей: им 12 ART, вам по 2 ART с каждого.",
-          earnTitle: "Зарабатывайте со стейкингом",
-          earnSub:
-            "Ранние стейкеры получают самый высокий APR — он снижается по мере роста заблокированных ART. Комиссия валидатора всего 10%.",
-          apr: "Текущий APR (примерно)",
+          get3t: "Запросите ART для проверки",
+          get3d: "В кошельке есть кран с дневным лимитом. Полученные ART нужны, чтобы попробовать сеть, а не для дохода.",
           bonded: "Заблокировано (стейк)",
           inflation: "Инфляция",
-          earnCta: "Начать стейкинг",
           feedTitle: "Живая сеть",
           feedSub: "Последние блоки сети, данные с LCD.",
           roadTitle: "Дорожная карта",
-          road1: "Веб-кошелёк, кран, стейкинг — готово",
+          road1: "Веб-кошелёк, кран, стейкинг — доступны",
           road2: "Мобильное приложение",
-          road3: "Мультичейн: Tron / ETH / BNB",
-          footerTag: "Суверенный PoS-блокчейн от Arta Blockchain LLC.",
+          road3: "Исследование: связь с другими сетями",
+          footerTag: "Экспериментальный PoS-блокчейн от Arta Blockchain LLC.",
           fProducts: "Продукты",
           fWallet: "Кошелёк",
           fExplorer: "Эксплорер",
-          fEcosystem: "Сайт экосистемы",
+          fEcosystem: "Сайт компании",
           fCommunity: "Сообщество",
+          navParams: "Параметры",
+          notice: "Экспериментальная сеть. Независимого аудита безопасности не было. Всеми активными валидаторами сейчас управляет команда. ART — техническая монета сети: мы не обещаем её стоимость, доход или размещение на биржах. Эта страница не является инвестиционным предложением.",
+          paramsTitle: "Параметры сети",
+          paramsSub: "Текущие значения, которые сообщает сеть. Они меняются и не являются прогнозом дохода. После вывода из стейкинга ART заблокированы 21 день, а штрафы сети могут уменьшить их количество.",
+          roadNote: "Это планы, а не обязательства. Сроки и состав пересматриваются.",
           fContact: "Контакты",
         },
       };
@@ -427,11 +393,7 @@
           document.getElementById("m-supply").textContent = art ? fmtArt(art.amount) : "-";
 
           const bondedBase = BigInt(pool.pool?.bonded_tokens || "0");
-          const supplyBase = BigInt(art?.amount || "1");
-          const bondedRatio = Number(bondedBase) / Number(supplyBase);
           const infl = Number(inflation.inflation || "0");
-          const apr = bondedRatio > 0 ? infl / bondedRatio : 0;
-          document.getElementById("m-apr").textContent = "~" + Math.round(apr * 100) + "%";
           document.getElementById("m-bonded").textContent = fmtArt(bondedBase.toString()) + " ART";
           document.getElementById("m-inflation").textContent = (infl * 100).toFixed(2) + "%";
 
