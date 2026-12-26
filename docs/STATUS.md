@@ -76,7 +76,7 @@ no real funds, no UI wallet, no mobile app.
 
 - Landing switched to the running mainnet `arta-quantum-1` (December 2026):
   live LCD stats (height / bonded validators / uarta supply), connect
-  section (endpoints https://api.artaquantum.com (LCD / RPC), min gas
+  section (endpoints LCD: https://api.artaquantum.com (public HTTPS). RPC: not exposed publicly; operators use the node directly., min gas
   0.057uarta), explorer/GitHub buttons.
 - Explorer defaults to the public LCD; per arta1 address: liquid balance,
   staked per validator, rewards per validator, recent txs (sender query,
