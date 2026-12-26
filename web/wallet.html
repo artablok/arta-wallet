@@ -78,23 +78,23 @@
               <p class="text-lg font-semibold" id="bal-available">&mdash;</p>
             </div>
             <div class="rounded bg-slate-800 p-3">
-              <p class="text-xs text-slate-500" data-i18n="earning">Earning</p>
+              <p class="text-xs text-slate-500" data-i18n="earning">Staked</p>
               <p class="text-lg font-semibold" id="bal-staked">&mdash;</p>
             </div>
             <div class="rounded bg-slate-800 p-3">
-              <p class="text-xs text-slate-500" data-i18n="earned">Earned</p>
+              <p class="text-xs text-slate-500" data-i18n="earned">Staking rewards</p>
               <p class="text-lg font-semibold" id="bal-rewards">&mdash;</p>
             </div>
           </div>
           <div class="mt-4 flex flex-wrap justify-center gap-3">
             <button id="faucet" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
-              <span data-i18n="getFree">Get free coins</span>
+              <span data-i18n="getFree">Request ART (faucet)</span>
             </button>
             <button id="earn-open" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
-              <span data-i18n="earn">Earn</span>
+              <span data-i18n="earn">Stake</span>
             </button>
             <button id="collect" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
-              <span data-i18n="collect">Collect earnings</span>
+              <span data-i18n="collect">Collect rewards</span>
             </button>
             <button id="send-open" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500">
               <span data-i18n="send">Send to friend</span>
@@ -115,7 +115,7 @@
 
         <!-- earn form -->
         <div id="earn-form" class="hidden rounded-xl border border-slate-800 bg-slate-900 p-5">
-          <h2 class="mb-3 font-semibold" data-i18n="earnTitle">Stake to earn</h2>
+          <h2 class="mb-3 font-semibold" data-i18n="earnTitle">Stake ART</h2>
           <div class="flex flex-col gap-2 sm:flex-row">
             <select id="earn-validator" class="flex-1 rounded bg-slate-800 px-3 py-2 text-sm"></select>
             <div class="flex items-center gap-2">
@@ -150,7 +150,7 @@
 
         <!-- invite -->
         <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-          <h2 class="mb-3 font-semibold" data-i18n="invite">Invite friends</h2>
+          <h2 class="mb-3 font-semibold" data-i18n="invite">Invitation link</h2>
           <div class="flex gap-2">
             <input id="ref-link" readonly class="flex-1 rounded bg-slate-800 px-3 py-2 font-mono text-xs" />
             <button id="ref-copy" class="rounded border border-slate-600 px-4 py-2 text-sm hover:border-slate-400">
@@ -159,7 +159,7 @@
           </div>
           <p class="mt-2 text-sm text-slate-400" id="ref-stats">&mdash;</p>
           <p class="mt-1 text-xs text-slate-500" data-i18n="refNote">
-            You earn 2 ART for every friend who claims the faucet with your link.
+            The faucet adds 2 ART to your address for each person who uses it through your link. ART has no promised value.
           </p>
         </div>
       </section>
@@ -203,24 +203,24 @@
             restoreBtn: "Unlock",
             yourArt: "Your ART",
             available: "Available",
-            earning: "Earning",
-            earned: "Earned",
-            getFree: "Get free coins",
-            earn: "Earn",
-            collect: "Collect earnings",
+            earning: "Staked",
+            earned: "Staking rewards",
+            getFree: "Request ART (faucet)",
+            earn: "Stake",
+            collect: "Collect rewards",
             send: "Send to friend",
             showKey: "Show my key",
             forget: "Forget key on this device",
-            earnTitle: "Stake to earn",
+            earnTitle: "Stake ART",
             earnGo: "Stake",
             maxBtn: "Max",
             feeBuffer: "Leave ~0.05 ART for network fees",
             sendTitle: "Send ART",
             sendGo: "Send",
-            invite: "Invite friends",
+            invite: "Invitation link",
             copy: "Copy",
-            refNote: "You earn 2 ART for every friend who claims the faucet with your link.",
-            invited: (n) => `Invited: ${n} · earned ${2 * n} ART`,
+            refNote: "The faucet adds 2 ART to your address for each person who uses it through your link. ART has no promised value.",
+            invited: (n) => `Invited: ${n} · ${2 * n} ART`,
             copied: "Copied!",
             badRef: "Ignored invalid ?ref address.",
             keyWarning: "Anyone with this key controls the wallet. Do not share it.",
@@ -236,24 +236,24 @@
             restoreBtn: "Разблокировать",
             yourArt: "Ваши ART",
             available: "Доступно",
-            earning: "Зарабатывает",
-            earned: "Заработано",
-            getFree: "Получить монеты",
-            earn: "Зарабатывать",
-            collect: "Собрать доход",
+            earning: "В стейкинге",
+            earned: "Награды стейкинга",
+            getFree: "Запросить ART (кран)",
+            earn: "Стейкинг",
+            collect: "Собрать награды",
             send: "Отправить другу",
             showKey: "Показать мой ключ",
             forget: "Забыть ключ на этом устройстве",
-            earnTitle: "Стейкинг — заработок",
+            earnTitle: "Стейкинг ART",
             earnGo: "Застейкать",
             maxBtn: "Макс",
             feeBuffer: "Оставьте ~0.05 ART на комиссию сети",
             sendTitle: "Отправить ART",
             sendGo: "Отправить",
-            invite: "Пригласить друзей",
+            invite: "Ссылка-приглашение",
             copy: "Копировать",
-            refNote: "Вы получаете 2 ART за каждого друга, который получит монеты по вашей ссылке.",
-            invited: (n) => `Приглашено: ${n} · заработано ${2 * n} ART`,
+            refNote: "Кран начисляет вам 2 ART за каждого, кто воспользуется им по вашей ссылке. Стоимость ART не обещана.",
+            invited: (n) => `Приглашено: ${n} · ${2 * n} ART`,
             copied: "Скопировано!",
             badRef: "Некорректный ?ref адрес проигнорирован.",
             keyWarning: "Кто угодно с этим ключом управляет кошельком. Не передавайте его.",
