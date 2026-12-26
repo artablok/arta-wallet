@@ -1,6 +1,11 @@
 /**
  * Synchronous SHA-256 and RIPEMD-160 for the Arta Quantum web wallet.
- * Original implementation by Arta Blockchain LLC (public domain style).
+ * Independent implementation by Arta Blockchain LLC of the public
+ * standard algorithms: SHA-256 per FIPS PUB 180-4 (NIST, public
+ * domain) and RIPEMD-160 per Dobbertin, Bosselaers, Preneel
+ * (reference specification). The algorithms and their constants are
+ * public specifications; this file is a from-scratch implementation
+ * and does not incorporate third-party source code.
  * Only what the wallet needs: whole-message digests over Uint8Array.
  */
 
